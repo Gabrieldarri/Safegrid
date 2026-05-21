@@ -1,35 +1,33 @@
 {
   "expo": {
-    "name": "bau-eksamensprojekt-nikolaj-benjamin-gabriel",
-    "slug": "bau-eksamensprojekt-nikolaj-benjamin-gabriel",
+    "name": "SafeGrid",
+    "slug": "safe-grid",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/safegrid-icon.png",
+    "backgroundColor": "#000000",
+    "userInterfaceStyle": "dark",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/safegrid-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000000"
     },
     "ios": {
-      "supportsTablet": true
+      "backgroundColor": "#000000",
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#000000",
+        "backgroundImage": "./assets/safegrid-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/safegrid-icon.png"
     },
+
     "scheme": "bau-eksamensprojekt",
-    "plugins": [
-      "expo-router",
-      "expo-font"
-    ]
+    "plugins": ["expo-router", "expo-font", "expo-system-ui"]
   }
 }
