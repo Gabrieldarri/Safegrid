@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { queryClient } from '@/clients/queryClient';
+import { AuthGate } from '@/features/auth/AuthGate';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { plusJakartaSansFonts } from '@/themes/fonts';
 
 SplashScreen.preventAutoHideAsync();
@@ -23,7 +25,11 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <AuthProvider>
+        <AuthGate>
+          <Stack screenOptions={{ headerShown: false }} />
+        </AuthGate>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
