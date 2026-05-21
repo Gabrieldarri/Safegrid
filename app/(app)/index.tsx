@@ -133,6 +133,14 @@ export default function HomeScreen() {
             </Pressable>
           </Card>
         </View>
+        <View style={styles.footer}>
+          <AppText variant="body" style={{ color: colors.textMuted }}>
+            Senest opdateret:
+          </AppText>
+          <AppText variant="body" style={{ color: colors.textMuted }}>
+            5 maj, 2026 - 16:30
+          </AppText>
+        </View>
       </ScrollView>
     </View>
   );
@@ -185,5 +193,9 @@ const styles = StyleSheet.create({
     minHeight: 100,
     minWidth: '42%',
     gap: space.md,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: space.lg,
   },
 });
