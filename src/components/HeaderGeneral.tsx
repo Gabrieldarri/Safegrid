@@ -1,10 +1,11 @@
 import { View, StyleSheet, Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import HeaderRight from './headerRight';
+import HeaderRight from './HeaderRight';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
+import AppText from './AppText';
 
 export default function HeaderGeneral({ Title }: { Title: string }) {
   return (
@@ -14,7 +15,7 @@ export default function HeaderGeneral({ Title }: { Title: string }) {
           <Pressable onPress={() => router.back()} accessibilityLabel="Back">
             <MaterialIcons name="arrow-back" size={18} color={colors.text} />
           </Pressable>
-          <Text style={styles.title}>{Title}</Text>
+          <AppText variant="title">{Title}</AppText>
         </View>
         <HeaderRight />
       </View>
@@ -38,10 +39,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-  },
-  title: {
-    fontSize: 16,
-    color: colors.text,
-    marginLeft: 8,
   },
 });

@@ -5,12 +5,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { queryClient } from '@/clients/queryClient';
 
-import { plusJakartaSansFonts } from '@/themes/fonts';
+import { interFonts } from '@/themes/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(plusJakartaSansFonts);
+  const [fontsLoaded, fontError] = useFonts(interFonts);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

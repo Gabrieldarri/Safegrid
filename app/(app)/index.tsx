@@ -1,35 +1,139 @@
-import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/themes/colors';
-import { text } from '@/themes/text';
+import { space } from '@/themes/space';
+import AppText from '@/components/AppText';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import PostItem from '@/components/PostItem';
+import Card from '@/components/Card';
+import IconBox from '@/components/IconBox';
 
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>SafeGrid</Text>
-      <Text style={styles.subtitle}>You are signed in.</Text>
-      <Pressable
-        onPress={() => router.push('/beredskab')}
-        style={styles.navBox}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
       >
-        <Text style={styles.navText}>Lokalt Beredskab</Text>
-      </Pressable>
-      <Pressable onPress={() => router.push('/opslag')} style={styles.navBox}>
-        <Text style={styles.navText}>Lokale Opslag</Text>
-      </Pressable>
-      <Pressable onPress={() => router.push('/kort')} style={styles.navBox}>
-        <Text style={styles.navText}>Kort</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => router.push('/national-info')}
-        style={styles.navBox}
-      >
-        <Text style={styles.navText}>Nationale Info</Text>
-      </Pressable>
-      <Pressable onPress={() => router.push('/guides')} style={styles.navBox}>
-        <Text style={styles.navText}>Guides & Procedurer</Text>
-      </Pressable>
+        <View style={styles.areaName}>
+          <MaterialIcons name="home" size={24} color={colors.sky.foreground} />
+          <View>
+            <AppText variant="title">Lokalområdets navn</AppText>
+            <AppText variant="secondary">Lokalområdets addresse</AppText>
+          </View>
+        </View>
+
+        <View style={styles.latestPosts}>
+          <View style={styles.latestPostsHeader}>
+            <AppText variant="heading">Seneste opslag</AppText>
+            <Pressable
+              onPress={() => router.push('/opslag')}
+              style={{ flexDirection: 'row' }}
+            >
+              <AppText variant="secondary">Se alle</AppText>
+              <MaterialIcons
+                name="chevron-right"
+                size={16}
+                color={colors.textMuted}
+              />
+            </Pressable>
+          </View>
+          <View style={styles.postItems}>
+            <PostItem />
+          </View>
+        </View>
+
+        <View style={styles.navigation}>
+          <Card>
+            <Pressable
+              onPress={() => router.push('/beredskab')}
+              style={styles.navBox}
+            >
+              <IconBox
+                backgroundColor={colors.emerald.background}
+                iconColor={colors.emerald.foreground}
+                icon={
+                  <MaterialIcons
+                    name="shield"
+                    size={24}
+                    color={colors.emerald.foreground}
+                  />
+                }
+              />
+              <View>
+                <AppText variant="heading2">Lokalt Beredskab</AppText>
+                <AppText variant="secondary">Checklister & status</AppText>
+              </View>
+            </Pressable>
+          </Card>
+          <Card>
+            <Pressable
+              onPress={() => router.push('/opslag')}
+              style={styles.navBox}
+            >
+              <IconBox
+                backgroundColor={colors.sky.background}
+                iconColor={colors.sky.foreground}
+                icon={<MaterialIcons name="chat-bubble-outline" size={24} />}
+              />
+              <View>
+                <AppText variant="heading2">Lokale Opslag</AppText>
+                <AppText variant="secondary">Fra dit område</AppText>
+              </View>
+            </Pressable>
+          </Card>
+          <Card>
+            <Pressable
+              onPress={() => router.push('/beredskab')}
+              style={styles.navBox}
+            >
+              <IconBox
+                backgroundColor={colors.purple.background}
+                iconColor={colors.purple.foreground}
+                icon={<MaterialIcons name="map" size={24} />}
+              />
+              <View>
+                <AppText variant="heading2">Kort</AppText>
+                <AppText variant="secondary">Offline lokalekort</AppText>
+              </View>
+            </Pressable>
+          </Card>
+          <Card>
+            <Pressable
+              onPress={() => router.push('/beredskab')}
+              style={styles.navBox}
+            >
+              <IconBox
+                backgroundColor={colors.orange.background}
+                iconColor={colors.orange.foreground}
+                icon={<MaterialIcons name="emergency" size={24} />}
+              />
+              <View>
+                <AppText variant="heading2">Nationale Info</AppText>
+                <AppText variant="secondary">Numre & frekvenser</AppText>
+              </View>
+            </Pressable>
+          </Card>
+          <Card>
+            <Pressable
+              onPress={() => router.push('/beredskab')}
+              style={styles.navBox}
+            >
+              <IconBox
+                backgroundColor={colors.teal.background}
+                iconColor={colors.teal.foreground}
+                icon={<MaterialIcons name="shield" size={24} />}
+              />
+              <View>
+                <AppText variant="heading2">Guides & Procedurer</AppText>
+                <AppText variant="secondary">
+                  Brand, oversvømmelse, evakuering & mere
+                </AppText>
+              </View>
+            </Pressable>
+          </Card>
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -38,34 +142,48 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
+  },
+  scrollContent: {
+    padding: space.xl,
+    gap: space.xl,
   },
   title: {
-    fontFamily: text.family.semiBold,
-    fontSize: text.size.xl,
-    lineHeight: text.lineHeight.xl,
-    color: colors.text,
-    marginBottom: 8,
+    marginBottom: space.sm,
   },
   subtitle: {
-    fontFamily: text.family.regular,
-    fontSize: text.size.md,
-    lineHeight: text.lineHeight.md,
-    color: colors.textMuted,
-    marginBottom: 24,
+    marginBottom: space.xl,
+  },
+  areaName: {
+    width: '100%',
+    backgroundColor: colors.sky.background,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+
+  latestPosts: {
+    gap: space.lg,
+  },
+  postItems: {
+    gap: space.md,
+  },
+  latestPostsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  navigation: {
+    flexWrap: 'wrap',
+    gap: space.lg,
+    flexDirection: 'row',
   },
   navBox: {
-    backgroundColor: colors.foreground,
-    color: colors.text,
-    padding: 16,
-    borderRadius: 8,
-    marginTop: 24,
-  },
-  navText: {
-    color: colors.text,
-    fontSize: text.size.md,
-    lineHeight: text.lineHeight.md,
+    flex: 1,
+    minHeight: 100,
+    minWidth: '42%',
+    gap: space.md,
   },
 });

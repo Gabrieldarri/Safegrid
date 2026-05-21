@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import HeaderRight from './headerRight';
+import HeaderRight from './HeaderRight';
 import HomeLogo from './HomeLogo';
 import { space } from '@/themes/space';
 
