@@ -1,12 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ConnectionModeBadge } from '@/features/auth/components/ConnectionModeBadge';
+import { useAuth } from '@/features/auth/useAuth';
 import { signOut } from '@/services/auth';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
 
 export default function HomeScreen() {
+  const { connectionMode } = useAuth();
+
   return (
     <View style={styles.container}>
+      <ConnectionModeBadge mode={connectionMode} />
       <Text style={styles.title}>SafeGrid</Text>
       <Text style={styles.subtitle}>You are signed in.</Text>
       <Pressable style={styles.button} onPress={() => signOut()}>
