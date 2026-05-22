@@ -29,6 +29,9 @@ export function useSignOut() {
 
       hapticSuccess();
       setDialogVisible(false);
+    } catch (error) {
+      console.error('[auth] signOut threw:', error);
+      hapticError();
     } finally {
       setSigningOut(false);
     }

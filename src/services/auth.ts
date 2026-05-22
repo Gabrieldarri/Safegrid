@@ -232,7 +232,7 @@ export async function signOut(options?: SignOutOptions) {
     return signOutOffline();
   }
 
-  const response = await supabase.auth.signOut({ scope: 'local' });
+  const response = await supabase.auth.signOut();
 
   if (!response.error) {
     await clearLocalAuthState();
