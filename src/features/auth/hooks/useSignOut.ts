@@ -1,5 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import {
+  hapticError,
+  hapticLightPress,
+  hapticSuccess,
+  hapticWarning,
+} from '@/lib/haptics';
 import { signOut } from '@/services/auth';
 
 export function useSignOut() {
@@ -15,9 +21,11 @@ export function useSignOut() {
 
       if (error) {
         console.error('[auth] signOut failed:', error.message);
+        hapticError();
         return;
       }
 
+      hapticSuccess();
       setDialogVisible(false);
     } finally {
       setSigningOut(false);
@@ -25,7 +33,10 @@ export function useSignOut() {
   }, []);
 
   const handleSignOutPress = useCallback(() => {
+    hapticLightPress();
+
     if (connectionMode === 'offline') {
+      hapticWarning();
       setDialogVisible(true);
       return;
     }
@@ -34,10 +45,13 @@ export function useSignOut() {
   }, [connectionMode, performSignOut]);
 
   const confirmSignOut = useCallback(() => {
+    hapticLightPress();
     void performSignOut();
   }, [performSignOut]);
 
   const cancelSignOut = useCallback(() => {
+    hapticLightPress();
+
     if (!signingOut) {
       setDialogVisible(false);
     }

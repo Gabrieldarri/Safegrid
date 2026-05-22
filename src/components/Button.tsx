@@ -3,8 +3,10 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  type GestureResponderEvent,
   type PressableProps,
 } from 'react-native';
+import { hapticLightPress } from '@/lib/haptics';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
@@ -15,10 +17,25 @@ type ButtonProps = {
   onPress: PressableProps['onPress'];
   loading?: boolean;
   disabled?: boolean;
+  hapticOnPress?: boolean;
 };
 
-export function Button({ title, onPress, loading, disabled }: ButtonProps) {
+export function Button({
+  title,
+  onPress,
+  loading,
+  disabled,
+  hapticOnPress = true,
+}: ButtonProps) {
   const isDisabled = disabled || loading;
+
+  function handlePress(event: GestureResponderEvent) {
+    if (hapticOnPress && !isDisabled) {
+      hapticLightPress();
+    }
+
+    onPress?.(event);
+  }
 
   return (
     <Pressable
@@ -27,7 +44,7 @@ export function Button({ title, onPress, loading, disabled }: ButtonProps) {
         isDisabled && styles.buttonDisabled,
         pressed && !isDisabled && styles.buttonPressed,
       ]}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={isDisabled}
     >
       {loading ? (

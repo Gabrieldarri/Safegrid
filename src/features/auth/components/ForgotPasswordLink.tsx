@@ -1,11 +1,17 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { hapticLightPress } from '@/lib/haptics';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { text } from '@/themes/text';
 
 export function ForgotPasswordLink() {
   return (
-    <Pressable style={styles.wrapper} onPress={() => {}}>
+    <Pressable
+      style={styles.wrapper}
+      onPress={() => {
+        hapticLightPress();
+      }}
+    >
       <Text style={styles.label}>Forgot password?</Text>
     </Pressable>
   );
