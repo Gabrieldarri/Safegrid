@@ -1,6 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { when } from '@legendapp/state';
-import { supabase } from '@/clients/supabase';
+import { getSupabaseAuthStorageKeys, supabase } from '@/clients/supabase';
 import {
   clearOfflineSecrets,
   getOfflineSecrets,
@@ -56,7 +57,7 @@ function subscribeToConnectionMode() {
     isConnected: boolean | null;
     isInternetReachable: boolean | null;
   }) => {
-    auth$.connectionMode.set(
+    authSession$.connectionMode.set(
       getConnectionMode(state.isConnected, state.isInternetReachable),
     );
   };
@@ -72,6 +73,7 @@ export async function initAuth(): Promise<AuthUnsubscribe> {
   let unsubscribeNetInfo: (() => void) | undefined;
 
   try {
+    authSession$.connectionMode.set('unknown');
     await waitForPersistedAuth();
 
     const {
@@ -107,6 +109,31 @@ async function clearOfflineProfile() {
     hasOfflineProfile: false,
     offlineEmail: null,
   });
+}
+
+async function clearSupabasePersistedSession() {
+  await AsyncStorage.multiRemove([...getSupabaseAuthStorageKeys()]);
+}
+
+async function clearLocalAuthState() {
+  await clearOfflineProfile();
+  setRuntimeSession(null);
+}
+
+async function signOutOffline() {
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+  if (error) {
+    console.warn(
+      '[auth] Remote signOut unavailable while offline; clearing local session:',
+      error.message,
+    );
+  }
+
+  await clearSupabasePersistedSession();
+  await clearLocalAuthState();
+
+  return { error: null };
 }
 
 async function saveOfflineProfile(email: string, password: string) {
@@ -192,12 +219,23 @@ export async function signInOffline(email: string, password: string) {
   return { data: { session, user: session.user }, error: null };
 }
 
-export async function signOut() {
-  const response = await supabase.auth.signOut();
+type SignOutOptions = {
+  /** When true, clear local session/profile even if remote revoke fails. */
+  offline?: boolean;
+};
+
+export async function signOut(options?: SignOutOptions) {
+  const isOffline =
+    options?.offline ?? authSession$.connectionMode.peek() === 'offline';
+
+  if (isOffline) {
+    return signOutOffline();
+  }
+
+  const response = await supabase.auth.signOut({ scope: 'local' });
 
   if (!response.error) {
-    await clearOfflineProfile();
-    setRuntimeSession(null);
+    await clearLocalAuthState();
   }
 
   return response;

@@ -1,13 +1,13 @@
 import { useSelector } from '@legendapp/state/react';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { AuthContext } from '@/features/auth/context/AuthContext';
-import { auth$, authSession$ } from '@/features/auth/state/auth$';
+import { authSession$ } from '@/features/auth/state/auth$';
 import { initAuth } from '@/services/auth';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useSelector(() => authSession$.session.get());
   const isLoading = useSelector(() => authSession$.isLoading.get());
-  const connectionMode = useSelector(() => auth$.connectionMode.get());
+  const connectionMode = useSelector(() => authSession$.connectionMode.get());
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;

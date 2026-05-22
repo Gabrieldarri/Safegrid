@@ -17,7 +17,9 @@ export function useSignOut() {
     setSigningOut(true);
 
     try {
-      const { error } = await signOut();
+      const { error } = await signOut({
+        offline: connectionMode === 'offline',
+      });
 
       if (error) {
         console.error('[auth] signOut failed:', error.message);
@@ -30,7 +32,7 @@ export function useSignOut() {
     } finally {
       setSigningOut(false);
     }
-  }, []);
+  }, [connectionMode]);
 
   const handleSignOutPress = useCallback(() => {
     hapticLightPress();
