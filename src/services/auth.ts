@@ -2,6 +2,11 @@ import NetInfo from '@react-native-community/netinfo';
 import { when } from '@legendapp/state';
 import { supabase } from '@/clients/supabase';
 import {
+  clearOfflineSecrets,
+  getOfflineSecrets,
+  setOfflineSecrets,
+} from '@/features/auth/lib/offlineSecureStore';
+import {
   createDeviceSalt,
   createPasswordVerifier,
   normalizeEmail,
@@ -95,29 +100,37 @@ export async function initAuth(): Promise<AuthUnsubscribe> {
   };
 }
 
-function clearOfflineProfile() {
+async function clearOfflineProfile() {
+  await clearOfflineSecrets();
+
   auth$.assign({
     hasOfflineProfile: false,
     offlineEmail: null,
-    passwordVerifier: null,
-    deviceSalt: null,
   });
 }
 
 async function saveOfflineProfile(email: string, password: string) {
-  const deviceSalt = auth$.deviceSalt.peek() ?? createDeviceSalt();
-  const passwordVerifier = await createPasswordVerifier(
-    email,
-    password,
-    deviceSalt,
-  );
+  try {
+    const existingSecrets = await getOfflineSecrets();
+    const deviceSalt = existingSecrets?.deviceSalt ?? createDeviceSalt();
+    const passwordVerifier = await createPasswordVerifier(
+      email,
+      password,
+      deviceSalt,
+    );
 
-  auth$.assign({
-    hasOfflineProfile: true,
-    offlineEmail: normalizeEmail(email),
-    passwordVerifier,
-    deviceSalt,
-  });
+    await setOfflineSecrets({ passwordVerifier, deviceSalt });
+
+    auth$.assign({
+      hasOfflineProfile: true,
+      offlineEmail: normalizeEmail(email),
+    });
+  } catch (error) {
+    console.warn(
+      '[auth] Could not save offline profile to secure storage:',
+      error,
+    );
+  }
 }
 
 export async function signUp(email: string, password: string) {
@@ -142,17 +155,13 @@ export async function signIn(email: string, password: string) {
 
 export async function signInOffline(email: string, password: string) {
   const offlineEmail = auth$.offlineEmail.peek();
-  const passwordVerifier = auth$.passwordVerifier.peek();
-  const deviceSalt = auth$.deviceSalt.peek();
+  const secrets = await getOfflineSecrets();
 
-  if (
-    !auth$.hasOfflineProfile.peek() ||
-    !offlineEmail ||
-    !passwordVerifier ||
-    !deviceSalt
-  ) {
+  if (!auth$.hasOfflineProfile.peek() || !offlineEmail || !secrets) {
     throw new Error(OFFLINE_NO_PROFILE_ERROR);
   }
+
+  const { passwordVerifier, deviceSalt } = secrets;
 
   const normalizedEmail = normalizeEmail(email);
 
@@ -187,7 +196,7 @@ export async function signOut() {
   const response = await supabase.auth.signOut();
 
   if (!response.error) {
-    clearOfflineProfile();
+    await clearOfflineProfile();
     setRuntimeSession(null);
   }
 

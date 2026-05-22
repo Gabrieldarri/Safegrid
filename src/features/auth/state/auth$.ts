@@ -6,11 +6,10 @@ import type { Session } from '@supabase/supabase-js';
 
 export type ConnectionMode = 'online' | 'offline' | 'unknown';
 
+/** Non-sensitive offline auth metadata only (secrets live in SecureStore). */
 export type AuthStore = {
   hasOfflineProfile: boolean;
   offlineEmail: string | null;
-  passwordVerifier: string | null;
-  deviceSalt: string | null;
   connectionMode: ConnectionMode;
 };
 
@@ -18,8 +17,6 @@ export const auth$ = persistObservable<AuthStore>(
   {
     hasOfflineProfile: false,
     offlineEmail: null,
-    passwordVerifier: null,
-    deviceSalt: null,
     connectionMode: 'unknown',
   },
   {
