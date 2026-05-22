@@ -14,18 +14,15 @@ const OFFLINE_INVALID_CREDENTIALS_ERROR = 'Invalid login credentials.';
 const OFFLINE_NO_SESSION_ERROR =
   'Log in online at least once to activate offline login.';
 
-type AuthUnsubscribe = () => void;
+const PERSIST_LOAD_TIMEOUT_MS = 2000;
 
-function setRuntimeSession(
-  session: NonNullable<
-    Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']
-  > | null,
-) {
-  authSession$.assign({
-    session,
-    user: session?.user ?? null,
-    isLoading: false,
-  });
+type AuthUnsubscribe = () => void;
+type Session = NonNullable<
+  Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']
+>;
+
+function setRuntimeSession(session: Session | null) {
+  authSession$.session.set(session);
 }
 
 function getConnectionMode(
@@ -40,15 +37,62 @@ function getConnectionMode(
 }
 
 async function waitForPersistedAuth() {
-  const persistState = auth$.state as unknown as {
-    isLoadedLocal: { get: () => boolean };
-  };
-
-  if (!persistState.isLoadedLocal.get()) {
-    await when(() => persistState.isLoadedLocal.get());
+  if (auth$.state.isLoadedLocal.get()) {
+    return;
   }
 
-  auth$.isPersistLoaded.set(true);
+  await Promise.race([
+    when(() => auth$.state.isLoadedLocal.get()),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, PERSIST_LOAD_TIMEOUT_MS);
+    }),
+  ]);
+}
+
+function subscribeToConnectionMode() {
+  const applyMode = (state: { isConnected: boolean | null; isInternetReachable: boolean | null }) => {
+    auth$.connectionMode.set(
+      getConnectionMode(state.isConnected, state.isInternetReachable),
+    );
+  };
+
+  void NetInfo.fetch().then(applyMode);
+  return NetInfo.addEventListener(applyMode);
+}
+
+export async function initAuth(): Promise<AuthUnsubscribe> {
+  authSession$.isLoading.set(true);
+
+  let authSubscription: { unsubscribe: () => void } | undefined;
+  let unsubscribeNetInfo: (() => void) | undefined;
+
+  try {
+    await waitForPersistedAuth();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setRuntimeSession(session);
+    });
+    authSubscription = subscription;
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    setRuntimeSession(session);
+
+    unsubscribeNetInfo = subscribeToConnectionMode();
+  } catch (error) {
+    console.error('[auth] initAuth failed:', error);
+    setRuntimeSession(null);
+  } finally {
+    authSession$.isLoading.set(false);
+  }
+
+  return () => {
+    authSubscription?.unsubscribe();
+    unsubscribeNetInfo?.();
+  };
 }
 
 function clearOfflineProfile() {
@@ -74,47 +118,6 @@ async function saveOfflineProfile(email: string, password: string) {
     passwordVerifier,
     deviceSalt,
   });
-}
-
-export async function initAuth(): Promise<AuthUnsubscribe> {
-  authSession$.isLoading.set(true);
-
-  await waitForPersistedAuth();
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  setRuntimeSession(session);
-
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((_event, session) => {
-    setRuntimeSession(session);
-  });
-
-  const initialNetworkState = await NetInfo.fetch();
-  auth$.connectionMode.set(
-    getConnectionMode(
-      initialNetworkState.isConnected,
-      initialNetworkState.isInternetReachable,
-    ),
-  );
-
-  const unsubscribeNetInfo = NetInfo.addEventListener((state) => {
-    auth$.connectionMode.set(
-      getConnectionMode(state.isConnected, state.isInternetReachable),
-    );
-  });
-
-  return () => {
-    subscription.unsubscribe();
-    unsubscribeNetInfo();
-  };
-}
-
-export async function getSession() {
-  return supabase.auth.getSession();
 }
 
 export async function signUp(email: string, password: string) {

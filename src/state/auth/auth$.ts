@@ -1,6 +1,8 @@
+import '@/state/auth/initPersist';
 import { observable } from '@legendapp/state';
 import { persistObservable } from '@legendapp/state/persist';
-import type { Session, User } from '@supabase/supabase-js';
+import { ObservablePersistAsyncStorage } from '@legendapp/state/persist-plugins/async-storage';
+import type { Session } from '@supabase/supabase-js';
 
 export type ConnectionMode = 'online' | 'offline' | 'unknown';
 
@@ -10,7 +12,6 @@ export type AuthStore = {
   passwordVerifier: string | null;
   deviceSalt: string | null;
   connectionMode: ConnectionMode;
-  isPersistLoaded: boolean;
 };
 
 export const auth$ = persistObservable<AuthStore>(
@@ -20,19 +21,17 @@ export const auth$ = persistObservable<AuthStore>(
     passwordVerifier: null,
     deviceSalt: null,
     connectionMode: 'unknown',
-    isPersistLoaded: false,
   },
   {
     local: 'auth-offline',
+    pluginLocal: ObservablePersistAsyncStorage,
   },
 );
 
 export const authSession$ = observable<{
   session: Session | null;
-  user: User | null;
   isLoading: boolean;
 }>({
   session: null,
-  user: null,
   isLoading: true,
 });

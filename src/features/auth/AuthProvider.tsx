@@ -8,16 +8,14 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useSelector(() => authSession$.session.get());
-  const user = useSelector(() => authSession$.user.get());
   const isLoading = useSelector(() => authSession$.isLoading.get());
   const connectionMode = useSelector(() => auth$.connectionMode.get());
-  const hasOfflineProfile = useSelector(() => auth$.hasOfflineProfile.get());
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let isMounted = true;
 
-    initAuth().then((unsubscribe) => {
+    void initAuth().then((unsubscribe) => {
       if (isMounted) {
         cleanup = unsubscribe;
         return;
@@ -35,12 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       session,
-      user,
       isLoading,
       connectionMode,
-      hasOfflineProfile,
     }),
-    [connectionMode, hasOfflineProfile, isLoading, session, user],
+    [connectionMode, isLoading, session],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
