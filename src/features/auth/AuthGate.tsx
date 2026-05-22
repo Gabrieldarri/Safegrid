@@ -6,16 +6,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const { session, isLoading } = useAuth();
   const segments = useSegments();
 
-  if (!isLoading) {
-    const inAuthGroup = segments[0] === '(auth)';
+  if (isLoading) {
+    return null;
+  }
 
-    if (!session && !inAuthGroup) {
-      return <Redirect href="/(auth)/signup" />;
-    }
+  const inAuthGroup = segments[0] === '(auth)';
 
-    if (session && inAuthGroup) {
-      return <Redirect href="/(app)" />;
-    }
+  if (!session && !inAuthGroup) {
+    return <Redirect href="/(auth)/signup" />;
+  }
+
+  if (session && inAuthGroup) {
+    return <Redirect href="/(app)" />;
   }
 
   return children;

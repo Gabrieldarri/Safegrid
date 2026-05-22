@@ -13,7 +13,7 @@ import {
 } from '@/features/auth/state/auth$';
 
 const OFFLINE_NO_PROFILE_ERROR =
-  'You can not log in offline on this device. Log in online at least once.';
+  'You cannot log in offline on this device. Log in online at least once.';
 const OFFLINE_INVALID_CREDENTIALS_ERROR = 'Invalid login credentials.';
 const OFFLINE_NO_SESSION_ERROR =
   'Log in online at least once to activate offline login.';
