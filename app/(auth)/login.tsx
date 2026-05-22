@@ -6,11 +6,13 @@ import { TextField } from '@/components/TextField';
 import { AuthFormLayout } from '@/features/auth/components/AuthFormLayout';
 import { ForgotPasswordLink } from '@/features/auth/components/ForgotPasswordLink';
 import { formatZodErrors, loginSchema } from '@/features/auth/schemas';
-import { signIn } from '@/services/auth';
+import { useAuth } from '@/features/auth/useAuth';
+import { signIn, signInOffline } from '@/services/auth';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
 
 export default function LoginScreen() {
+  const { connectionMode } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -30,15 +32,23 @@ export default function LoginScreen() {
 
     setLoading(true);
 
-    const { error } = await signIn(result.data.email, result.data.password);
+    try {
+      if (connectionMode === 'offline') {
+        await signInOffline(result.data.email, result.data.password);
+      } else {
+        const { error } = await signIn(result.data.email, result.data.password);
 
-    if (error) {
-      setGeneralError(error.message);
+        if (error) {
+          setGeneralError(error.message);
+        }
+      }
+    } catch (error) {
+      setGeneralError(
+        error instanceof Error ? error.message : 'Log in failed.',
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setLoading(false);
   }
 
   return (

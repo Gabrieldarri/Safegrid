@@ -1,36 +1,46 @@
-import { createContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@/clients/supabase';
+import { useSelector } from '@legendapp/state/react';
+import { createContext, useEffect, useMemo, type ReactNode } from 'react';
+import { initAuth } from '@/services/auth';
+import { auth$, authSession$ } from '@/state/auth/auth$';
 import type { AuthContextValue } from '@/types/auth';
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const session = useSelector(() => authSession$.session.get());
+  const user = useSelector(() => authSession$.user.get());
+  const isLoading = useSelector(() => authSession$.isLoading.get());
+  const connectionMode = useSelector(() => auth$.connectionMode.get());
+  const hasOfflineProfile = useSelector(() => auth$.hasOfflineProfile.get());
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
+    let cleanup: (() => void) | undefined;
+    let isMounted = true;
+
+    initAuth().then((unsubscribe) => {
+      if (isMounted) {
+        cleanup = unsubscribe;
+        return;
+      }
+
+      unsubscribe();
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      cleanup?.();
+    };
   }, []);
 
   const value = useMemo(
-    () => ({ session, user, isLoading }),
-    [session, user, isLoading],
+    () => ({
+      session,
+      user,
+      isLoading,
+      connectionMode,
+      hasOfflineProfile,
+    }),
+    [connectionMode, hasOfflineProfile, isLoading, session, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
