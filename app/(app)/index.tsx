@@ -1,11 +1,23 @@
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ConnectionModeBadge } from '@/features/auth/components/ConnectionModeBadge';
 import { OfflineSignOutDialog } from '@/features/auth/components/OfflineSignOutDialog';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useSignOut } from '@/features/auth/hooks/useSignOut';
+import type { ConnectionMode } from '@/features/auth/state/auth$';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
+
+function connectionModeLabel(mode: ConnectionMode) {
+  if (mode === 'online') {
+    return 'Online';
+  }
+
+  if (mode === 'offline') {
+    return 'Offline';
+  }
+
+  return 'Checking connection...';
+}
 
 export default function HomeScreen() {
   const { connectionMode } = useAuth();
@@ -19,7 +31,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <ConnectionModeBadge mode={connectionMode} />
+      <Text style={styles.connectionTag}>{connectionModeLabel(connectionMode)}</Text>
       <Text style={styles.title}>SafeGrid</Text>
       <Text style={styles.subtitle}>You are signed in.</Text>
       <Pressable
@@ -48,6 +60,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  connectionTag: {
+    fontFamily: text.family.medium,
+    fontSize: text.size.sm,
+    lineHeight: text.lineHeight.sm,
+    color: colors.textMuted,
+    marginBottom: 16,
   },
   title: {
     fontFamily: text.family.semiBold,
