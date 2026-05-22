@@ -6,23 +6,37 @@ import { space } from '@/themes/space';
 import Card from './Card';
 import Badge from './Badge';
 
-export default function PostItem() {
+type PostItemProps = {
+  badge: string;
+  timestamp: string;
+  content: string;
+  userFullName: string;
+  compact?: boolean;
+};
+
+export default function PostItem({
+  badge,
+  timestamp,
+  content,
+  userFullName,
+  compact = false,
+}: PostItemProps) {
   return (
-    <Card>
+    <Card style={compact ? styles.compactCard : undefined}>
       <View style={styles.header}>
         <Badge
-          label="OFFICIEL"
+          label={badge}
           backgroundColor={colors.orange.background}
           textColor={colors.orange.foreground}
         />
-        <AppText variant="secondary">2 timer siden</AppText>
+        <AppText variant="secondary">{timestamp}</AppText>
       </View>
-      <AppText variant="heading">Fornavn Efternavn</AppText>
+      <AppText variant="heading" numberOfLines={1}>
+        {userFullName}
+      </AppText>
       <View style={styles.content}>
-        <AppText variant="body">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel
-          sapien eget nunc efficitur varius. Sed at felis ac nisl efficitur
-          commodo.
+        <AppText variant="body" numberOfLines={compact ? 3 : 999}>
+          {content}
         </AppText>
       </View>
       <View style={styles.footer}>
@@ -43,6 +57,10 @@ export default function PostItem() {
 }
 
 const styles = StyleSheet.create({
+  compactCard: {
+    padding: space.md,
+    borderRadius: space.xl,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',

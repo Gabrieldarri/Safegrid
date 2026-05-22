@@ -1,12 +1,88 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import AppText from '@/components/AppText';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import PostItem from '@/components/PostItem';
-import Card from '@/components/Card';
-import IconBox from '@/components/IconBox';
+import type { NavCardItem } from '@/components/NavCard';
+import NavCard from '@/components/NavCard';
+
+const latestPosts = [
+  {
+    id: '1',
+    content:
+      'Der er rapporteret om oversvømmelse i området efter kraftig regn. Vær opmærksom på vand på vejene og følg myndighedernes anvisninger.',
+    timestamp: '5 maj, 2026 - 15:45',
+    userFullName: 'Mette Jensen',
+    badge: 'Formand',
+  },
+  {
+    id: '2',
+    content:
+      'Der er en større brand i nærheden, og myndighederne har beordret evakuering af området. Følg de officielle kanaler for opdateringer og sikkerhedsvejledninger.',
+    timestamp: '5 maj, 2026 - 14:30',
+    userFullName: 'Lars Pedersen',
+    badge: 'IT Ansvarlig',
+  },
+  {
+    id: '3',
+    content:
+      'Der er en strømafbrydelse i området på grund af en fejl i elnettet. El-selskabet arbejder på at løse problemet, og der forventes genoprettelse inden for de næste par timer.',
+    timestamp: '5 maj, 2026 - 13:15',
+    userFullName: 'Sofie Andersen',
+    badge: 'Vand Mand!',
+  },
+];
+
+const navigationItems: NavCardItem[] = [
+  {
+    title: 'Lokalt Beredskab',
+    subtitle: 'Checklister & status',
+    route: '/beredskab',
+    icon: 'shield',
+    backgroundColor: colors.emerald.background,
+    foregroundColor: colors.emerald.foreground,
+  },
+  {
+    title: 'Lokale Opslag',
+    subtitle: 'Fra dit område',
+    route: '/opslag',
+    icon: 'chat-bubble-outline',
+    backgroundColor: colors.sky.background,
+    foregroundColor: colors.sky.foreground,
+  },
+  {
+    title: 'Kort',
+    subtitle: 'Offline lokalekort',
+    route: '/kort',
+    icon: 'map',
+    backgroundColor: colors.purple.background,
+    foregroundColor: colors.purple.foreground,
+  },
+  {
+    title: 'Nationale Info',
+    subtitle: 'Numre & frekvenser',
+    route: '/national-info',
+    icon: 'emergency',
+    backgroundColor: colors.orange.background,
+    foregroundColor: colors.orange.foreground,
+  },
+  {
+    title: 'Guides & Procedurer',
+    subtitle: 'Brand, oversvømmelse, evakuering & mere',
+    route: '/guides',
+    icon: 'shield',
+    backgroundColor: colors.teal.background,
+    foregroundColor: colors.teal.foreground,
+  },
+];
 
 export default function HomeScreen() {
   return (
@@ -38,100 +114,37 @@ export default function HomeScreen() {
               />
             </Pressable>
           </View>
-          <View style={styles.postItems}>
-            <PostItem />
-          </View>
+          <FlatList
+            data={latestPosts}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <PostItem
+                badge={item.badge}
+                timestamp={item.timestamp}
+                content={item.content}
+                userFullName={item.userFullName}
+                compact
+              />
+            )}
+            scrollEnabled={latestPosts.length > 1}
+            showsVerticalScrollIndicator={false}
+            snapToInterval={180}
+            decelerationRate="fast"
+            contentContainerStyle={styles.postList}
+            style={styles.postStack}
+          />
         </View>
 
         <View style={styles.navigation}>
-          <Card>
-            <Pressable
-              onPress={() => router.push('/beredskab')}
-              style={styles.navBox}
-            >
-              <IconBox
-                backgroundColor={colors.emerald.background}
-                iconColor={colors.emerald.foreground}
-                icon={
-                  <MaterialIcons
-                    name="shield"
-                    size={24}
-                    color={colors.emerald.foreground}
-                  />
-                }
-              />
-              <View>
-                <AppText variant="heading2">Lokalt Beredskab</AppText>
-                <AppText variant="secondary">Checklister & status</AppText>
-              </View>
-            </Pressable>
-          </Card>
-          <Card>
-            <Pressable
-              onPress={() => router.push('/opslag')}
-              style={styles.navBox}
-            >
-              <IconBox
-                backgroundColor={colors.sky.background}
-                iconColor={colors.sky.foreground}
-                icon={<MaterialIcons name="chat-bubble-outline" size={24} />}
-              />
-              <View>
-                <AppText variant="heading2">Lokale Opslag</AppText>
-                <AppText variant="secondary">Fra dit område</AppText>
-              </View>
-            </Pressable>
-          </Card>
-          <Card>
-            <Pressable
-              onPress={() => router.push('/beredskab')}
-              style={styles.navBox}
-            >
-              <IconBox
-                backgroundColor={colors.purple.background}
-                iconColor={colors.purple.foreground}
-                icon={<MaterialIcons name="map" size={24} />}
-              />
-              <View>
-                <AppText variant="heading2">Kort</AppText>
-                <AppText variant="secondary">Offline lokalekort</AppText>
-              </View>
-            </Pressable>
-          </Card>
-          <Card>
-            <Pressable
-              onPress={() => router.push('/beredskab')}
-              style={styles.navBox}
-            >
-              <IconBox
-                backgroundColor={colors.orange.background}
-                iconColor={colors.orange.foreground}
-                icon={<MaterialIcons name="emergency" size={24} />}
-              />
-              <View>
-                <AppText variant="heading2">Nationale Info</AppText>
-                <AppText variant="secondary">Numre & frekvenser</AppText>
-              </View>
-            </Pressable>
-          </Card>
-          <Card>
-            <Pressable
-              onPress={() => router.push('/beredskab')}
-              style={styles.navBox}
-            >
-              <IconBox
-                backgroundColor={colors.teal.background}
-                iconColor={colors.teal.foreground}
-                icon={<MaterialIcons name="shield" size={24} />}
-              />
-              <View>
-                <AppText variant="heading2">Guides & Procedurer</AppText>
-                <AppText variant="secondary">
-                  Brand, oversvømmelse, evakuering & mere
-                </AppText>
-              </View>
-            </Pressable>
-          </Card>
+          <FlatList
+            data={navigationItems}
+            renderItem={({ item }) => <NavCard item={item} />}
+            keyExtractor={(item) => item.route}
+            numColumns={2}
+            scrollEnabled={false}
+            columnWrapperStyle={styles.navigationRow}
+            contentContainerStyle={styles.navigationList}
+          />
         </View>
         <View style={styles.footer}>
           <AppText variant="body" style={{ color: colors.textMuted }}>
@@ -175,7 +188,10 @@ const styles = StyleSheet.create({
   latestPosts: {
     gap: space.lg,
   },
-  postItems: {
+  postStack: {
+    maxHeight: 220,
+  },
+  postList: {
     gap: space.md,
   },
   latestPostsHeader: {
@@ -184,15 +200,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navigation: {
-    flexWrap: 'wrap',
-    gap: space.lg,
-    flexDirection: 'row',
+    width: '100%',
   },
-  navBox: {
-    flex: 1,
-    minHeight: 100,
-    minWidth: '42%',
-    gap: space.md,
+  navigationList: {
+    gap: space.lg,
+  },
+  navigationRow: {
+    gap: space.lg,
   },
   footer: {
     alignItems: 'center',
