@@ -118,17 +118,19 @@ export default function HomeScreen() {
             data={latestPosts}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <PostItem
-                badge={item.badge}
-                timestamp={item.timestamp}
-                content={item.content}
-                userFullName={item.userFullName}
-                compact
-              />
+              <View style={styles.postStackItem}>
+                <PostItem
+                  badge={item.badge}
+                  timestamp={item.timestamp}
+                  content={item.content}
+                  userFullName={item.userFullName}
+                  compact
+                />
+              </View>
             )}
             scrollEnabled={latestPosts.length > 1}
-            showsVerticalScrollIndicator={false}
-            snapToInterval={180}
+            horizontal
+            showsHorizontalScrollIndicator={false}
             decelerationRate="fast"
             contentContainerStyle={styles.postList}
             style={styles.postStack}
@@ -189,10 +191,15 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   postStack: {
-    maxHeight: 220,
+    width: '100%',
+    minHeight: 180,
   },
   postList: {
-    gap: space.md,
+    gap: space.xs,
+  },
+  postStackItem: {
+    width: 300,
+    marginRight: space.md,
   },
   latestPostsHeader: {
     flexDirection: 'row',
