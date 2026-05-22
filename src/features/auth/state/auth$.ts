@@ -1,4 +1,4 @@
-import '@/state/auth/initPersist';
+import '@/features/auth/state/initPersist';
 import { observable } from '@legendapp/state';
 import { persistObservable } from '@legendapp/state/persist';
 import { ObservablePersistAsyncStorage } from '@legendapp/state/persist-plugins/async-storage';

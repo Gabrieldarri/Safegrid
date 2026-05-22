@@ -1,12 +1,16 @@
 import NetInfo from '@react-native-community/netinfo';
 import { when } from '@legendapp/state';
 import { supabase } from '@/clients/supabase';
-import { auth$, authSession$, type ConnectionMode } from '@/state/auth/auth$';
 import {
   createDeviceSalt,
   createPasswordVerifier,
   normalizeEmail,
-} from '@/state/auth/offlineVerifier';
+} from '@/features/auth/lib/offlineVerifier';
+import {
+  auth$,
+  authSession$,
+  type ConnectionMode,
+} from '@/features/auth/state/auth$';
 
 const OFFLINE_NO_PROFILE_ERROR =
   'You can not log in offline on this device. Log in online at least once.';
@@ -50,7 +54,10 @@ async function waitForPersistedAuth() {
 }
 
 function subscribeToConnectionMode() {
-  const applyMode = (state: { isConnected: boolean | null; isInternetReachable: boolean | null }) => {
+  const applyMode = (state: {
+    isConnected: boolean | null;
+    isInternetReachable: boolean | null;
+  }) => {
     auth$.connectionMode.set(
       getConnectionMode(state.isConnected, state.isInternetReachable),
     );

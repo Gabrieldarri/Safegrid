@@ -1,10 +1,8 @@
 import { useSelector } from '@legendapp/state/react';
-import { createContext, useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { AuthContext } from '@/features/auth/context/AuthContext';
+import { auth$, authSession$ } from '@/features/auth/state/auth$';
 import { initAuth } from '@/services/auth';
-import { auth$, authSession$ } from '@/state/auth/auth$';
-import type { AuthContextValue } from '@/types/auth';
-
-export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useSelector(() => authSession$.session.get());

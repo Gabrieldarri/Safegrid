@@ -1,8 +1,8 @@
 import { useContext } from 'react';
-import { AuthContext } from '@/features/auth/AuthProvider';
+import { AuthContext } from '@/features/auth/context/AuthContext';
 
 // Dev-only manual test: set true and reload (r) to simulate offline on badge + login.
-const TEST_OFFLINE = true;
+const TEST_OFFLINE = false;
 
 export function useAuth() {
   const context = useContext(AuthContext);

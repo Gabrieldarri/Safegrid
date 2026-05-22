@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { ConnectionMode } from '@/state/auth/auth$';
+import type { ConnectionMode } from '@/features/auth/state/auth$';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
 

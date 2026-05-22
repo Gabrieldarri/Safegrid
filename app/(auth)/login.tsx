@@ -6,7 +6,7 @@ import { TextField } from '@/components/TextField';
 import { AuthFormLayout } from '@/features/auth/components/AuthFormLayout';
 import { ForgotPasswordLink } from '@/features/auth/components/ForgotPasswordLink';
 import { formatZodErrors, loginSchema } from '@/features/auth/schemas';
-import { useAuth } from '@/features/auth/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { signIn, signInOffline } from '@/services/auth';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
