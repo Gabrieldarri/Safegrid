@@ -18,8 +18,6 @@ const OFFLINE_INVALID_CREDENTIALS_ERROR = 'Invalid login credentials.';
 const OFFLINE_NO_SESSION_ERROR =
   'Log in online at least once to activate offline login.';
 
-const PERSIST_LOAD_TIMEOUT_MS = 2000;
-
 type AuthUnsubscribe = () => void;
 type Session = NonNullable<
   Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']
@@ -45,12 +43,7 @@ async function waitForPersistedAuth() {
     return;
   }
 
-  await Promise.race([
-    when(() => auth$.state.isLoadedLocal.get()),
-    new Promise<void>((resolve) => {
-      setTimeout(resolve, PERSIST_LOAD_TIMEOUT_MS);
-    }),
-  ]);
+  await when(() => auth$.state.isLoadedLocal.get());
 }
 
 function subscribeToConnectionMode() {
