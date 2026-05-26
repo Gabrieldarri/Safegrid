@@ -164,10 +164,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   scrollContent: {
-    padding: space.xl,
+    padding: space.lg,
     gap: space.xl,
   },
   title: {

@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { queryClient } from '@/clients/queryClient';
+import { colors } from '@/themes/colors';
 
 import { interFonts } from '@/themes/fonts';
 
@@ -27,6 +28,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
+          contentStyle: {
+            backgroundColor: colors.background,
+          },
         }}
       />
     </QueryClientProvider>
