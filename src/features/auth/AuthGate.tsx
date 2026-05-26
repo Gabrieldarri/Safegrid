@@ -12,14 +12,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
       return;
     }
 
-    const inAuthGroup = segments[0] === '(auth)';
+    const group = segments[0];
+    const inAuthGroup = group === '(auth)';
+    const inAppGroup = group === '(app)';
 
-    if (!session && !inAuthGroup) {
-      router.replace('/(auth)/login');
+    if (!session) {
+      if (!inAuthGroup) {
+        router.replace('/(auth)/login');
+      }
       return;
     }
 
-    if (session && inAuthGroup) {
+    if (!inAppGroup) {
       router.replace('/(app)');
     }
   }, [isLoading, router, segments, session]);

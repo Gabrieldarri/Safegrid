@@ -15,9 +15,6 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { text } from '@/themes/text';
 
-/** Extra inset above the home indicator for one-handed thumb reach. */
-const THUMB_ZONE_INSET = space.xxl;
-
 type AuthFormLayoutProps = {
   title: string;
   subtitle?: string;
@@ -56,15 +53,10 @@ export function AuthFormLayout({
           <View style={styles.form}>{children}</View>
         </ScrollView>
 
-        <View
-          style={[
-            styles.bottomBar,
-            { paddingBottom: insets.bottom + THUMB_ZONE_INSET },
-          ]}
-        >
+        <SafeAreaView edges={['bottom']} style={styles.bottomBar}>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
           <View style={styles.action}>{action}</View>
-        </View>
+        </SafeAreaView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -90,6 +82,7 @@ const styles = StyleSheet.create({
   bottomBar: {
     paddingHorizontal: space.xl,
     paddingTop: space.lg,
+    paddingBottom: space.xxl,
     gap: space.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
