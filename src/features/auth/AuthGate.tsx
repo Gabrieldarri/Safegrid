@@ -15,7 +15,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!session && !inAuthGroup) {
-      router.replace('/(auth)/signup');
+      router.replace('/(auth)/login');
       return;
     }
 
