@@ -39,15 +39,9 @@ export function useSignOut() {
 
   const handleSignOutPress = useCallback(() => {
     hapticLightPress();
-
-    if (connectionMode === 'offline') {
-      hapticWarning();
-      setDialogVisible(true);
-      return;
-    }
-
-    void performSignOut();
-  }, [connectionMode, performSignOut]);
+    hapticWarning();
+    setDialogVisible(true);
+  }, []);
 
   const confirmSignOut = useCallback(() => {
     hapticLightPress();
