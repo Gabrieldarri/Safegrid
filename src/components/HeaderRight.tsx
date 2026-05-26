@@ -2,6 +2,19 @@ import { Pressable, Text, View, StyleSheet } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
+type ConnectionMode = 'online' | 'offline' | 'checking';
+
+function connectionModeLabel(mode: ConnectionMode) {
+  if (mode === 'online') {
+    return 'Online';
+  }
+
+  if (mode === 'offline') {
+    return 'Offline';
+  }
+
+  return 'Checking connection...';
+}
 
 const OnlineStatus = () => {
   return (

@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 
-export default function BeredskabScreen() {
+export default function PostsScreen() {
   return (
     <>
       <StatusBar style="light" />

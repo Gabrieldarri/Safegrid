@@ -10,7 +10,7 @@ import { space } from '@/themes/space';
 export type NavCardItem = {
   title: string;
   subtitle: string;
-  route: '/beredskab' | '/opslag' | '/kort' | '/national-info' | '/guides';
+  route: string;
   icon: keyof typeof MaterialIcons.glyphMap;
   backgroundColor: string;
   foregroundColor: string;

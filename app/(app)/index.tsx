@@ -48,7 +48,7 @@ const navigationItems: NavCardItem[] = [
   {
     title: 'Lokalt Beredskab',
     subtitle: 'Checklister & status',
-    route: '/beredskab',
+    route: '/community',
     icon: 'shield',
     backgroundColor: colors.emerald.background,
     foregroundColor: colors.emerald.foreground,
@@ -56,7 +56,7 @@ const navigationItems: NavCardItem[] = [
   {
     title: 'Lokale Opslag',
     subtitle: 'Fra dit område',
-    route: '/opslag',
+    route: '/posts',
     icon: 'chat-bubble-outline',
     backgroundColor: colors.sky.background,
     foregroundColor: colors.sky.foreground,
@@ -64,7 +64,7 @@ const navigationItems: NavCardItem[] = [
   {
     title: 'Kort',
     subtitle: 'Offline lokalekort',
-    route: '/kort',
+    route: '/map',
     icon: 'map',
     backgroundColor: colors.purple.background,
     foregroundColor: colors.purple.foreground,
@@ -86,18 +86,6 @@ const navigationItems: NavCardItem[] = [
     foregroundColor: colors.teal.foreground,
   },
 ];
-
-function connectionModeLabel(mode: ConnectionMode) {
-  if (mode === 'online') {
-    return 'Online';
-  }
-
-  if (mode === 'offline') {
-    return 'Offline';
-  }
-
-  return 'Checking connection...';
-}
 
 export default function HomeScreen() {
   return (

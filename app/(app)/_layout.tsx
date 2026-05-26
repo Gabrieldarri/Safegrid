@@ -25,13 +25,13 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
-        name="beredskab"
+        name="community"
         options={{
           headerShown: false,
         }}
       />
       <Stack.Screen
-        name="kort"
+        name="map"
         options={{
           headerShown: false,
         }}
@@ -43,7 +43,7 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
-        name="opslag"
+        name="posts"
         options={{
           headerShown: false,
         }}
