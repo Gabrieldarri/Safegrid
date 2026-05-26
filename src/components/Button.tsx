@@ -18,6 +18,7 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   hapticOnPress?: boolean;
+  size?: 'default' | 'big';
 };
 
 export function Button({
@@ -26,6 +27,7 @@ export function Button({
   loading,
   disabled,
   hapticOnPress = true,
+  size = 'default',
 }: ButtonProps) {
   const isDisabled = disabled || loading;
 
@@ -41,6 +43,7 @@ export function Button({
     <Pressable
       style={({ pressed }) => [
         styles.button,
+        size === 'big' && styles.buttonBig,
         isDisabled && styles.buttonDisabled,
         pressed && !isDisabled && styles.buttonPressed,
       ]}
@@ -67,6 +70,10 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttonBig: {
+    paddingVertical: space.md,
+    minHeight: 48,
   },
   buttonPressed: {
     opacity: 0.85,

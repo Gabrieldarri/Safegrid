@@ -50,6 +50,14 @@ export default function SignupScreen() {
     <AuthFormLayout
       title="Create account"
       subtitle="Sign up to get started with SafeGrid"
+      action={
+        <Button
+          title="Sign up"
+          onPress={handleSubmit}
+          loading={loading}
+          size="big"
+        />
+      }
       footer={
         <Link href="/login" style={styles.link}>
           Already have an account? Log in
@@ -88,8 +96,6 @@ export default function SignupScreen() {
       {generalError ? (
         <Text style={styles.generalError}>{generalError}</Text>
       ) : null}
-
-      <Button title="Sign up" onPress={handleSubmit} loading={loading} />
     </AuthFormLayout>
   );
 }

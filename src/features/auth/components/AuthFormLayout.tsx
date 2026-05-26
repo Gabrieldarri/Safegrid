@@ -7,15 +7,22 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { text } from '@/themes/text';
+
+/** Extra inset above the home indicator for one-handed thumb reach. */
+const THUMB_ZONE_INSET = space.xxl;
 
 type AuthFormLayoutProps = {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  action: ReactNode;
   footer?: ReactNode;
 };
 
@@ -23,17 +30,23 @@ export function AuthFormLayout({
   title,
   subtitle,
   children,
+  action,
   footer,
 }: AuthFormLayoutProps) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={insets.top}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
@@ -41,9 +54,17 @@ export function AuthFormLayout({
           </View>
 
           <View style={styles.form}>{children}</View>
-
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
         </ScrollView>
+
+        <View
+          style={[
+            styles.bottomBar,
+            { paddingBottom: insets.bottom + THUMB_ZONE_INSET },
+          ]}
+        >
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          <View style={styles.action}>{action}</View>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -58,9 +79,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
+    flex: 1,
+  },
+  scrollContent: {
     flexGrow: 1,
     paddingHorizontal: space.xl,
-    paddingVertical: space.xxl,
+    paddingTop: space.xxl,
+    paddingBottom: space.lg,
+  },
+  bottomBar: {
+    paddingHorizontal: space.xl,
+    paddingTop: space.lg,
+    gap: space.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  action: {
+    width: '100%',
   },
   header: {
     marginBottom: space.xxl,
@@ -82,7 +118,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   footer: {
-    marginTop: space.xl,
     alignItems: 'center',
   },
 });
