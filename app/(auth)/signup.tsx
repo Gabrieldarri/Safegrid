@@ -6,6 +6,7 @@ import { TextField } from '@/components/TextField';
 import { AuthFormLayout } from '@/features/auth/components/AuthFormLayout';
 import { PasswordStrengthMeter } from '@/features/auth/components/PasswordStrengthMeter';
 import { formatZodErrors, signupSchema } from '@/features/auth/schemas';
+import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { signUp } from '@/services/auth';
 import { colors } from '@/themes/colors';
 import { text } from '@/themes/text';
@@ -26,6 +27,7 @@ export default function SignupScreen() {
 
     if (!result.success) {
       setFieldErrors(formatZodErrors(result.error));
+      hapticError();
       return;
     }
 
@@ -35,10 +37,12 @@ export default function SignupScreen() {
 
     if (error) {
       setGeneralError(error.message);
+      hapticError();
       setLoading(false);
       return;
     }
 
+    hapticSuccess();
     setLoading(false);
   }
 

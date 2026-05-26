@@ -1,36 +1,40 @@
-import { createContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@/clients/supabase';
-import type { AuthContextValue } from '@/types/auth';
-
-export const AuthContext = createContext<AuthContextValue | null>(null);
+import { useSelector } from '@legendapp/state/react';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { AuthContext } from '@/features/auth/context/AuthContext';
+import { authSession$ } from '@/features/auth/state/auth$';
+import { initAuth } from '@/services/auth';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const session = useSelector(() => authSession$.session.get());
+  const isLoading = useSelector(() => authSession$.isLoading.get());
+  const connectionMode = useSelector(() => authSession$.connectionMode.get());
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
+    let cleanup: (() => void) | undefined;
+    let isMounted = true;
+
+    void initAuth().then((unsubscribe) => {
+      if (isMounted) {
+        cleanup = unsubscribe;
+        return;
+      }
+
+      unsubscribe();
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      cleanup?.();
+    };
   }, []);
 
   const value = useMemo(
-    () => ({ session, user, isLoading }),
-    [session, user, isLoading],
+    () => ({
+      session,
+      isLoading,
+      connectionMode,
+    }),
+    [connectionMode, isLoading, session],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

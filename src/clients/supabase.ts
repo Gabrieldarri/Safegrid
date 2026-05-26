@@ -25,3 +25,15 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
     detectSessionInUrl: false,
   },
 });
+
+/** Keys used by Supabase Auth in AsyncStorage (matches GoTrue defaults). */
+export function getSupabaseAuthStorageKeys() {
+  const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
+  const storageKey = `sb-${projectRef}-auth-token`;
+
+  return [
+    storageKey,
+    `${storageKey}-code-verifier`,
+    `${storageKey}-user`,
+  ] as const;
+}

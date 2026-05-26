@@ -1,6 +1,6 @@
 import { Redirect, useSegments } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useAuth } from '@/features/auth/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { session, isLoading } = useAuth();
