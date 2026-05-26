@@ -5,17 +5,25 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { queryClient } from '@/clients/queryClient';
+import { colors } from '@/themes/colors';
+import { interFonts } from '@/themes/fonts';
 import { AuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { plusJakartaSansFonts } from '@/themes/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   return (
     <AuthGate>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: {
+            backgroundColor: colors.background,
+          },
+        }}
+      />
     </AuthGate>
   );
 }
@@ -33,12 +41,12 @@ function SplashGate({ fontsReady }: { fontsReady: boolean }) {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(plusJakartaSansFonts);
+  const [fontsLoaded, fontError] = useFonts(interFonts);
   const fontsReady = fontsLoaded || !!fontError;
 
   useEffect(() => {
     if (fontError) {
-      console.warn('[fonts] Failed to load Plus Jakarta Sans:', fontError);
+      console.warn('[fonts] Failed to load font:', fontError);
     }
   }, [fontError]);
 
