@@ -13,6 +13,9 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import PostItem from '@/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useSignOut } from '@/features/auth/hooks/useSignOut';
+import type { ConnectionMode } from '@/features/auth/state/auth$';
 
 const latestPosts = [
   {
@@ -83,6 +86,18 @@ const navigationItems: NavCardItem[] = [
     foregroundColor: colors.teal.foreground,
   },
 ];
+
+function connectionModeLabel(mode: ConnectionMode) {
+  if (mode === 'online') {
+    return 'Online';
+  }
+
+  if (mode === 'offline') {
+    return 'Offline';
+  }
+
+  return 'Checking connection...';
+}
 
 export default function HomeScreen() {
   return (
