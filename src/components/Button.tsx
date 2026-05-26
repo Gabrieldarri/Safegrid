@@ -83,8 +83,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: text.family.medium,
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: text.size.sm,
+    lineHeight: text.lineHeight.sm,
     color: colors.text,
     letterSpacing: 0.57,
   },
