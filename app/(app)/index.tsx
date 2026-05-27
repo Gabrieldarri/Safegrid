@@ -100,7 +100,7 @@ export default function HomeScreen() {
                   timestamp={item.timestamp}
                   content={item.content}
                   userFullName={item.userFullName}
-                  compact
+                  style={styles.postStackCard}
                   onPress={() =>
                     router.push({
                       pathname: '/post-single',
@@ -181,6 +181,10 @@ const styles = StyleSheet.create({
   postStackItem: {
     width: 300,
     marginRight: space.md,
+    alignItems: 'stretch',
+  },
+  postStackCard: {
+    height: '100%',
   },
   latestPostsHeader: {
     flexDirection: 'row',

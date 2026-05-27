@@ -53,7 +53,7 @@ export default function AppLayout() {
         options={{
           presentation: 'formSheet',
           headerShown: false,
-          sheetAllowedDetents: [0.9],
+          sheetAllowedDetents: [0.75],
           sheetInitialDetentIndex: 0,
           sheetGrabberVisible: true,
         }}

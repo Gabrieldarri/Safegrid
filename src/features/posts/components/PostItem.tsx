@@ -1,4 +1,4 @@
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleProp, StyleSheet, Pressable, ViewStyle } from 'react-native';
 import AppText from '@/components/AppText';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { colors } from '@/themes/colors';
@@ -11,8 +11,8 @@ type PostItemProps = {
   timestamp: string;
   content: string;
   userFullName: string;
-  compact?: boolean;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
 export default function PostItem({
@@ -20,12 +20,12 @@ export default function PostItem({
   timestamp,
   content,
   userFullName,
-  compact = false,
   onPress,
+  style,
 }: PostItemProps) {
   return (
-    <Pressable onPress={onPress}>
-      <Card style={compact ? styles.compactCard : undefined}>
+    <Pressable onPress={onPress} style={styles.container}>
+      <Card style={style}>
         <View style={styles.header}>
           <Badge
             label={badge}
@@ -38,9 +38,7 @@ export default function PostItem({
           {userFullName}
         </AppText>
         <View style={styles.content}>
-          <AppText variant="body" numberOfLines={compact ? 3 : 999}>
-            {content}
-          </AppText>
+          <AppText variant="body">{content}</AppText>
         </View>
         <View style={styles.footer}>
           <View
@@ -65,9 +63,8 @@ export default function PostItem({
 }
 
 const styles = StyleSheet.create({
-  compactCard: {
-    padding: space.md,
-    borderRadius: space.xl,
+  container: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',
