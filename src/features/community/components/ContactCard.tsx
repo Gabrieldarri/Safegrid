@@ -27,10 +27,12 @@ export default function ContactCard({ contact }: Props) {
         />
       </View>
       <View style={styles.details}>
-        <View style={styles.row}>
-          <MaterialIcons name="home" size={14} color={colors.textMuted} />
-          <AppText variant="secondary">{contact.address}</AppText>
-        </View>
+        {contact.address ? (
+          <View style={styles.row}>
+            <MaterialIcons name="home" size={14} color={colors.textMuted} />
+            <AppText variant="secondary">{contact.address}</AppText>
+          </View>
+        ) : null}
         <Pressable
           onPress={() => Linking.openURL(`tel:${contact.phone}`)}
           style={styles.row}

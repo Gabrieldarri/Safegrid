@@ -11,3 +11,12 @@ export type Contact = {
 };
 
 export type NewContact = Omit<Contact, 'id'>;
+
+export type Agreement = {
+  id: string;
+  title: string;
+  description: string;
+  body: string;
+};
+
+export type NewAgreement = Omit<Agreement, 'id'>;

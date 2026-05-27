@@ -16,25 +16,26 @@ export function useContacts() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load contacts from AsyncStorage on mount
   useEffect(() => {
     async function load() {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const stored = JSON.parse(raw) as StoredData;
-        setContacts(stored.contacts);
-        setLastUpdated(stored.lastUpdated);
-      } else {
-        // First time: seed with mock data
-        const timestamp = new Date().toLocaleString('da-DK');
-        setContacts(mockContacts);
-        setLastUpdated(timestamp);
-        await AsyncStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ contacts: mockContacts, lastUpdated: timestamp })
-        );
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const stored = JSON.parse(raw) as StoredData;
+          setContacts(stored.contacts);
+          setLastUpdated(stored.lastUpdated);
+        } else {
+          const timestamp = new Date().toLocaleString('da-DK');
+          setContacts(mockContacts);
+          setLastUpdated(timestamp);
+          await AsyncStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ contacts: mockContacts, lastUpdated: timestamp })
+          );
+        }
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     load();
   }, []);

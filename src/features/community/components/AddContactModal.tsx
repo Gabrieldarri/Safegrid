@@ -1,17 +1,9 @@
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { TextField } from '@/components/TextField';
 import { Button } from '@/components/Button';
+import BottomSheet from './BottomSheet';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
@@ -63,100 +55,65 @@ export default function AddContactModal({ visible, onClose, onAdd }: Props) {
   }
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <View style={styles.sheet}>
-          <View style={styles.sheetHeader}>
-            <AppText variant="title">Tilføj kontaktperson</AppText>
-            <Pressable onPress={handleClose} accessibilityLabel="Luk">
-              <MaterialIcons name="close" size={20} color={colors.textMuted} />
-            </Pressable>
+    <BottomSheet visible={visible} onClose={handleClose} title="Tilføj kontaktperson">
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <TextField
+          label="Fornavn"
+          value={firstName}
+          onChangeText={setFirstName}
+          autoCapitalize="words"
+        />
+        <TextField
+          label="Efternavn"
+          value={lastName}
+          onChangeText={setLastName}
+          autoCapitalize="words"
+        />
+        <TextField
+          label="Rolle (fx Elektriker, VVS)"
+          value={role}
+          onChangeText={setRole}
+          autoCapitalize="words"
+        />
+
+        <View style={styles.colorSection}>
+          <AppText variant="heading2">Rolle farve</AppText>
+          <View style={styles.colorRow}>
+            {ROLE_COLORS.map((c) => (
+              <Pressable
+                key={c.value}
+                style={[
+                  styles.colorCircle,
+                  { backgroundColor: c.background, borderColor: c.foreground },
+                  roleColor === c.value && styles.colorCircleSelected,
+                ]}
+                onPress={() => setRoleColor(c.value)}
+                accessibilityLabel={c.value}
+              />
+            ))}
           </View>
-
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <TextField
-              label="Fornavn"
-              value={firstName}
-              onChangeText={setFirstName}
-              autoCapitalize="words"
-            />
-            <TextField
-              label="Efternavn"
-              value={lastName}
-              onChangeText={setLastName}
-              autoCapitalize="words"
-            />
-            <TextField
-              label="Rolle (fx Elektriker, VVS)"
-              value={role}
-              onChangeText={setRole}
-              autoCapitalize="words"
-            />
-
-            <View style={styles.colorSection}>
-              <AppText variant="heading2">Rolle farve</AppText>
-              <View style={styles.colorRow}>
-                {ROLE_COLORS.map((c) => (
-                  <Pressable
-                    key={c.value}
-                    style={[
-                      styles.colorCircle,
-                      { backgroundColor: c.background, borderColor: c.foreground },
-                      roleColor === c.value && styles.colorCircleSelected,
-                    ]}
-                    onPress={() => setRoleColor(c.value)}
-                    accessibilityLabel={c.value}
-                  />
-                ))}
-              </View>
-            </View>
-
-            <TextField
-              label="Telefonnummer"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-            />
-            <TextField
-              label="Adresse"
-              value={address}
-              onChangeText={setAddress}
-              autoCapitalize="words"
-            />
-          </ScrollView>
-
-          <Button title="Tilføj person" onPress={handleAdd} disabled={!isValid} />
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+
+        <TextField
+          label="Telefonnummer"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+        />
+        <TextField
+          label="Adresse"
+          value={address}
+          onChangeText={setAddress}
+          autoCapitalize="words"
+        />
+      </ScrollView>
+
+      <Button title="Tilføj person" onPress={handleAdd} disabled={!isValid} />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.6)',
-  },
-  sheet: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderTopWidth: 1,
-    borderColor: colors.border,
-    padding: space.xl,
-    paddingBottom: space.xxl,
-    maxHeight: '90%',
-    gap: space.lg,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   colorSection: {
     marginBottom: space.lg,
     gap: space.sm,
