@@ -49,6 +49,16 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="post-single"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.9],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+        }}
+      />
+      <Stack.Screen
         name="guides"
         options={{
           headerShown: false,

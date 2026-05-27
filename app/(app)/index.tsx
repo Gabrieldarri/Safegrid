@@ -10,39 +10,12 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import AppText from '@/components/AppText';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import PostItem from '@/components/PostItem';
+import PostItem from '@/features/posts/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useSignOut } from '@/features/auth/hooks/useSignOut';
-import type { ConnectionMode } from '@/features/auth/state/auth$';
+import { mockPosts } from '@/features/posts/mockData';
 
-const latestPosts = [
-  {
-    id: '1',
-    content:
-      'Der er rapporteret om oversvømmelse i området efter kraftig regn. Vær opmærksom på vand på vejene og følg myndighedernes anvisninger.',
-    timestamp: '5 maj, 2026 - 15:45',
-    userFullName: 'Mette Jensen',
-    badge: 'Formand',
-  },
-  {
-    id: '2',
-    content:
-      'Der er en større brand i nærheden, og myndighederne har beordret evakuering af området. Følg de officielle kanaler for opdateringer og sikkerhedsvejledninger.',
-    timestamp: '5 maj, 2026 - 14:30',
-    userFullName: 'Lars Pedersen',
-    badge: 'IT Ansvarlig',
-  },
-  {
-    id: '3',
-    content:
-      'Der er en strømafbrydelse i området på grund af en fejl i elnettet. El-selskabet arbejder på at løse problemet, og der forventes genoprettelse inden for de næste par timer.',
-    timestamp: '5 maj, 2026 - 13:15',
-    userFullName: 'Sofie Andersen',
-    badge: 'Vand Mand!',
-  },
-];
+const latestPosts = mockPosts.slice(0, 3);
 
 const navigationItems: NavCardItem[] = [
   {
@@ -106,7 +79,7 @@ export default function HomeScreen() {
           <View style={styles.latestPostsHeader}>
             <AppText variant="heading">Seneste opslag</AppText>
             <Pressable
-              onPress={() => router.push('/opslag')}
+              onPress={() => router.push('/posts')}
               style={{ flexDirection: 'row' }}
             >
               <AppText variant="secondary">Se alle</AppText>
@@ -128,6 +101,12 @@ export default function HomeScreen() {
                   content={item.content}
                   userFullName={item.userFullName}
                   compact
+                  onPress={() =>
+                    router.push({
+                      pathname: '/post-single',
+                      params: { id: item.id },
+                    })
+                  }
                 />
               </View>
             )}
