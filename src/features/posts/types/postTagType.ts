@@ -1,6 +1,6 @@
 export const postTags = [
   'Brand',
-  'Oversvommelse',
+  'Oversømmelse',
   'Evakuering',
   'Strom',
   'Vand',
