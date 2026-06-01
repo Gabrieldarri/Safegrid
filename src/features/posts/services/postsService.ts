@@ -99,7 +99,11 @@ export async function getPosts(
 
   const { data: postsData, error } = await query;
 
-  if (error || !postsData) {
+  if (error) {
+    throw new Error(`Kunne ikke hente opslag: ${error.message}`);
+  }
+
+  if (!postsData) {
     return { posts: [], tags: ['Alle'] };
   }
 
