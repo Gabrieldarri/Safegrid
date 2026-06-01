@@ -111,6 +111,9 @@ export default function HomeScreen() {
               </View>
             )}
             scrollEnabled={latestPosts.length > 1}
+            snapToAlignment="start"
+            snapToInterval={300 + space.md}
+            disableIntervalMomentum
             horizontal
             showsHorizontalScrollIndicator={false}
             decelerationRate="fast"
