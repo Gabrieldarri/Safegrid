@@ -172,7 +172,7 @@ export async function createPost(data: {
   const p = getAuthor(post.profile);
 
   return {
-    id: post.id,
+    id: String(post.id),
     content: post.content,
     tag: post.content_type ?? '',
     timestamp: formatTimestamp(post.created_at),
