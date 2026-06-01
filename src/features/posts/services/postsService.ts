@@ -19,6 +19,16 @@ export type PostsResponse = {
   tags: string[];
 };
 
+type ProfileLookup = {
+  id: string;
+  community_id: string;
+};
+
+type PostAuthor = {
+  name: string | null;
+  role: string | null;
+};
+
 function formatTimestamp(iso: string | null): string {
   if (!iso) return '';
   const date = new Date(iso);
@@ -29,6 +39,27 @@ function formatTimestamp(iso: string | null): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+async function getCurrentProfile(userId: string): Promise<ProfileLookup | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, community_id')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Kunne ikke hente profil: ${error.message}`);
+  }
+
+  return data;
+}
+
+function getAuthor(profileField: PostAuthor | PostAuthor[] | null | undefined) {
+  if (!profileField) return null;
+  return Array.isArray(profileField) ? profileField[0] ?? null : profileField;
 }
 
 export async function getPosts(
@@ -42,11 +73,7 @@ export async function getPosts(
     return { posts: [], tags: ['Alle'] };
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('community_id')
-    .eq('id', session.user.id)
-    .single();
+  const profile = await getCurrentProfile(session.user.id);
 
   if (!profile?.community_id) {
     return { posts: [], tags: ['Alle'] };
@@ -84,7 +111,7 @@ export async function getPosts(
   }
 
   const posts: Post[] = postsData.map((post) => {
-    const profile = post.profile?.[0];
+    const profile = getAuthor(post.profile);
     return {
       id: post.id,
       content: post.content,
@@ -117,11 +144,7 @@ export async function createPost(data: {
     throw new Error('Du skal være logget ind for at oprette et opslag');
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('community_id')
-    .eq('id', session.user.id)
-    .single();
+  const profile = await getCurrentProfile(session.user.id);
 
   if (!profile?.community_id) {
     throw new Error('Kunne ikke finde din lokation');
@@ -132,7 +155,7 @@ export async function createPost(data: {
     .insert({
       content: data.content,
       content_type: data.content_type,
-      profile_id: session.user.id,
+      profile_id: profile.id,
       community_id: profile.community_id,
     })
     .select(
@@ -150,10 +173,10 @@ export async function createPost(data: {
     .single();
 
   if (error || !post) {
-    throw new Error('Kunne ikke oprette opslaget');
+    throw new Error(error?.message ?? 'Kunne ikke oprette opslaget');
   }
 
-  const p = post.profile?.[0];
+  const p = getAuthor(post.profile);
 
   return {
     id: post.id,
