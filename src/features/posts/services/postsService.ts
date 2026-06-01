@@ -1,14 +1,5 @@
 import { supabase } from '@/clients/supabase';
-import type { Post } from '@/features/posts/mockData';
-
-export const POST_TAGS = [
-  'Brand',
-  'Oversvommelse',
-  'Evakuering',
-  'Strom',
-  'Vand',
-  'Vejr',
-] as const;
+import { Post } from '../types/postType';
 
 export type PostsFilter = {
   tag?: string | null;
@@ -41,7 +32,9 @@ function formatTimestamp(iso: string | null): string {
   });
 }
 
-async function getCurrentProfile(userId: string): Promise<ProfileLookup | null> {
+async function getCurrentProfile(
+  userId: string,
+): Promise<ProfileLookup | null> {
   const { data, error } = await supabase
     .from('profiles')
     .select('id, community_id')
@@ -59,7 +52,7 @@ async function getCurrentProfile(userId: string): Promise<ProfileLookup | null> 
 
 function getAuthor(profileField: PostAuthor | PostAuthor[] | null | undefined) {
   if (!profileField) return null;
-  return Array.isArray(profileField) ? profileField[0] ?? null : profileField;
+  return Array.isArray(profileField) ? (profileField[0] ?? null) : profileField;
 }
 
 export async function getPosts(

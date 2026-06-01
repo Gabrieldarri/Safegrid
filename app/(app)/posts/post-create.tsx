@@ -15,7 +15,8 @@ import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
-import { POST_TAGS, createPost } from '@/features/posts/services/postsService';
+import { createPost } from '@/features/posts/services/postsService';
+import { postTags } from '@/features/posts/types/postTagType';
 
 export default function CreatePostScreen() {
   const [content, setContent] = useState('');
@@ -50,7 +51,7 @@ export default function CreatePostScreen() {
           Kategori
         </AppText>
         <View style={styles.tagGrid}>
-          {POST_TAGS.map((tag) => {
+          {postTags.map((tag) => {
             const isActive = tag === selectedTag;
             return (
               <Pressable key={tag} onPress={() => setSelectedTag(tag)}>
