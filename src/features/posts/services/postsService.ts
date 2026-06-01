@@ -106,7 +106,7 @@ export async function getPosts(
   const posts: Post[] = postsData.map((post) => {
     const profile = getAuthor(post.profile);
     return {
-      id: post.id,
+      id: String(post.id),
       content: post.content,
       tag: post.content_type ?? '',
       timestamp: formatTimestamp(post.created_at),
