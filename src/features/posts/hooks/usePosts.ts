@@ -2,13 +2,17 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getPosts } from '@/features/posts/services/postsService';
 
-export function usePosts() {
+type UsePostsOptions = {
+  amount?: number;
+};
+
+export function usePosts(options?: UsePostsOptions) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
 
   const filterTag = selectedTag === 'Alle' ? null : selectedTag;
   const query = useQuery({
-    queryKey: ['posts', filterTag],
-    queryFn: () => getPosts({ tag: filterTag }),
+    queryKey: ['posts', filterTag, options?.amount ?? null],
+    queryFn: () => getPosts({ tag: filterTag }, options?.amount),
   });
 
   const { posts, tags } = useMemo(
