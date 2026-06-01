@@ -1,25 +1,35 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/AppText';
 import Badge from '@/components/Badge';
-import Card from '@/components/Card';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { usePosts } from '@/features/posts/hooks/usePosts';
 
 export default function PostModalScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { posts } = usePosts();
+  const { posts, isLoading } = usePosts();
 
-  const post = useMemo(() => posts.find((item) => item.id === id), [posts, id]);
+  const post = useMemo(
+    () => posts.find((item) => String(item.id) === String(id)),
+    [posts, id],
+  );
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator color={colors.text} />
+        <AppText variant="secondary">Henter opslag...</AppText>
+      </View>
+    );
+  }
 
   if (!post) {
     return (
       <View style={styles.container}>
         <AppText variant="heading2">Opslag ikke fundet</AppText>
         <AppText variant="secondary">
-          Det opslag du leder efter findes ikke laengere.
+          Det opslag du leder efter findes ikke længere.
         </AppText>
       </View>
     );
