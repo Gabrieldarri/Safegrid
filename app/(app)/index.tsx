@@ -13,9 +13,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import PostItem from '@/features/posts/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
-import { mockPosts } from '@/features/posts/mockData';
-
-const latestPosts = mockPosts.slice(0, 3);
+import { usePosts } from '@/features/posts/hooks/usePosts';
 
 const navigationItems: NavCardItem[] = [
   {
@@ -61,6 +59,8 @@ const navigationItems: NavCardItem[] = [
 ];
 
 export default function HomeScreen() {
+  const { posts: latestPosts } = usePosts({ amount: 4 });
+
   return (
     <View style={styles.container}>
       <ScrollView
