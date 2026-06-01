@@ -15,6 +15,8 @@ import { space } from '@/themes/space';
 import { usePosts } from '@/features/posts/hooks/usePosts';
 import Card from '@/components/Card';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function PostsScreen() {
   const { posts, tags, selectedTag, handleTagPress, isLoading } = usePosts();
@@ -97,6 +99,18 @@ export default function PostsScreen() {
           </View>
         )}
       </ScrollView>
+      <View style={styles.footer}>
+        <Button
+          onPress={() => router.push('/(app)/posts/post-create')}
+          title="Tilføj Opslag"
+          size="default"
+        />
+      </View>
+      <LinearGradient
+        // Background Linear Gradient
+        colors={['transparent', 'rgba(0,0,0,0,8)']}
+        style={styles.footerGradient}
+      />
     </View>
   );
 }
@@ -137,5 +151,20 @@ const styles = StyleSheet.create({
   stateCard: {
     gap: space.xs,
     alignItems: 'center',
+  },
+  footer: {
+    position: 'absolute',
+    bottom: space.xl * 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    zIndex: 1,
+  },
+  footerGradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 120,
   },
 });
