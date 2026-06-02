@@ -127,9 +127,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   confirmButton: {
-    backgroundColor: colors.emerald.background,
+    backgroundColor: colors.orange.background,
     borderWidth: 1,
-    borderColor: colors.emerald.foreground,
+    borderColor: colors.orange.foreground,
   },
   buttonPressed: {
     opacity: 0.85,
