@@ -61,7 +61,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: {
-    width: '100%',
+    width: 'auto',
     backgroundColor: colors.emerald.background,
     borderWidth: 1,
     borderColor: colors.emerald.foreground,
@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
   buttonBig: {
     paddingVertical: space.md,
     minHeight: 48,
+    width: '100%',
   },
   buttonPressed: {
     opacity: 0.85,
