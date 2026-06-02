@@ -1,11 +1,16 @@
+import { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   FlatList,
+  PanResponder,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { MaterialIcons } from '@expo/vector-icons';
 import PostItem from '@/features/posts/components/PostItem';
 import Badge from '@/components/Badge';
 import AppText from '@/components/AppText';
@@ -17,9 +22,175 @@ import { Button } from '@/components/Button';
 import { LinearGradient } from 'expo-linear-gradient';
 import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
 import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
+import type { Post } from '@/features/posts/types/postType';
+
+type SwipeablePostRowProps = {
+  post: Post;
+  onOpenPost: (postId: string) => void;
+  onEditPost: (postId: string) => void;
+  onDeletePost: (postId: string) => void;
+  isDeleting: boolean;
+  isOpen: boolean;
+  onRequestOpen: (postId: string) => void;
+  onRequestClose: () => void;
+};
+
+const ACTION_BUTTON_WIDTH = 56;
+const SWIPE_ACTION_WIDTH = ACTION_BUTTON_WIDTH * 2;
+
+function SwipeablePostRow({
+  post,
+  onOpenPost,
+  onEditPost,
+  onDeletePost,
+  isDeleting,
+  isOpen,
+  onRequestOpen,
+  onRequestClose,
+}: SwipeablePostRowProps) {
+  const translateX = useRef(new Animated.Value(0)).current;
+  const translateXValueRef = useRef(0);
+  const dragStartRef = useRef(0);
+
+  useEffect(() => {
+    const id = translateX.addListener(({ value }) => {
+      translateXValueRef.current = value;
+    });
+
+    return () => {
+      translateX.removeListener(id);
+    };
+  }, [translateX]);
+
+  const closeActions = () => {
+    Animated.spring(translateX, {
+      toValue: 0,
+      useNativeDriver: true,
+      bounciness: 0,
+    }).start();
+  };
+
+  const openActions = () => {
+    onRequestOpen(post.id);
+    Animated.spring(translateX, {
+      toValue: -SWIPE_ACTION_WIDTH,
+      useNativeDriver: true,
+      bounciness: 0,
+    }).start();
+  };
+
+  useEffect(() => {
+    if (!isOpen && translateXValueRef.current !== 0) {
+      closeActions();
+    }
+  }, [isOpen]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gestureState) =>
+        Math.abs(gestureState.dx) > 8 && Math.abs(gestureState.dy) < 12,
+      onPanResponderGrant: () => {
+        translateX.stopAnimation((value) => {
+          dragStartRef.current = value;
+        });
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const next = dragStartRef.current + gestureState.dx;
+        const clamped = Math.max(-SWIPE_ACTION_WIDTH, Math.min(0, next));
+        translateX.setValue(clamped);
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        const shouldOpen =
+          translateXValueRef.current < -SWIPE_ACTION_WIDTH / 2 ||
+          gestureState.vx < -0.35;
+
+        if (shouldOpen) {
+          openActions();
+          return;
+        }
+
+        closeActions();
+        onRequestClose();
+      },
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminate: () => {
+        closeActions();
+        onRequestClose();
+      },
+    }),
+  ).current;
+
+  return (
+    <View style={styles.swipeRow}>
+      <View style={styles.swipeActions}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.swipeButton,
+            styles.swipeEditButton,
+            pressed && styles.swipeButtonPressed,
+          ]}
+          onPress={() => {
+            closeActions();
+            onRequestClose();
+            onEditPost(post.id);
+          }}
+        >
+          <MaterialIcons name="edit" size={22} color={colors.text} />
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.swipeButton,
+            styles.swipeDeleteButton,
+            pressed && styles.swipeButtonPressed,
+            isDeleting && styles.swipeButtonDisabled,
+          ]}
+          onPress={() => {
+            closeActions();
+            onRequestClose();
+            onDeletePost(post.id);
+          }}
+          disabled={isDeleting}
+        >
+          <MaterialIcons name="delete-outline" size={22} color={colors.text} />
+        </Pressable>
+      </View>
+
+      <Animated.View
+        style={[styles.swipeCard, { transform: [{ translateX }] }]}
+        {...panResponder.panHandlers}
+      >
+        <PostItem
+          badge={post.badge}
+          timestamp={post.timestamp}
+          content={post.content}
+          userFullName={post.userFullName}
+          onPress={() => {
+            closeActions();
+            onRequestClose();
+            onOpenPost(post.id);
+          }}
+        />
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function PostsScreen() {
-  const { posts, tags, selectedTag, handleTagPress, isLoading } = usePosts();
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
+  const {
+    posts,
+    tags,
+    selectedTag,
+    handleTagPress,
+    isLoading,
+    isRefreshing,
+    refreshPosts,
+    handleDeletePost,
+    deletingPostId,
+    isDeletingPost,
+  } = usePosts();
 
   return (
     <View style={styles.container}>
@@ -27,6 +198,14 @@ export default function PostsScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScrollBeginDrag={() => setOpenRowId(null)}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refreshPosts}
+            tintColor={colors.textMuted}
+          />
+        }
       >
         <View style={styles.sectionHeader}>
           <AppText variant="heading">Filter</AppText>
@@ -73,27 +252,56 @@ export default function PostsScreen() {
           <PostsEmptyStateCard style={styles.stateCard} />
         ) : (
           <View style={styles.postsList}>
-            {posts.map((post) => (
-              <PostItem
-                key={post.id}
-                badge={post.badge}
-                timestamp={post.timestamp}
-                content={post.content}
-                userFullName={post.userFullName}
-                onPress={() =>
-                  router.push({
-                    pathname: '/post-single',
-                    params: { id: post.id },
-                  })
-                }
-              />
-            ))}
+            {posts.map((post) => {
+              if (!post.isOwnPost) {
+                return (
+                  <PostItem
+                    key={post.id}
+                    badge={post.badge}
+                    timestamp={post.timestamp}
+                    content={post.content}
+                    userFullName={post.userFullName}
+                    onPress={() => {
+                      setOpenRowId(null);
+                      router.push({
+                        pathname: '/post-single',
+                        params: { id: post.id },
+                      });
+                    }}
+                  />
+                );
+              }
+
+              return (
+                <SwipeablePostRow
+                  key={post.id}
+                  post={post}
+                  onOpenPost={(postId) =>
+                    router.push({
+                      pathname: '/post-single',
+                      params: { id: postId },
+                    })
+                  }
+                  onEditPost={(postId) =>
+                    router.push({
+                      pathname: '/posts/post-create',
+                      params: { mode: 'edit', postId },
+                    })
+                  }
+                  onDeletePost={handleDeletePost}
+                  isDeleting={isDeletingPost && deletingPostId === post.id}
+                  isOpen={openRowId === post.id}
+                  onRequestOpen={(postId) => setOpenRowId(postId)}
+                  onRequestClose={() => setOpenRowId(null)}
+                />
+              );
+            })}
           </View>
         )}
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          onPress={() => router.push('/(app)/posts/post-create')}
+          onPress={() => router.push('/posts/post-create')}
           title="Tilføj Opslag"
           size="default"
         />
@@ -143,6 +351,43 @@ const styles = StyleSheet.create({
   stateCard: {
     gap: space.xs,
     alignItems: 'center',
+  },
+  swipeActions: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    width: SWIPE_ACTION_WIDTH,
+    borderRadius: space.md,
+    overflow: 'hidden',
+  },
+  swipeRow: {
+    position: 'relative',
+    marginBottom: space.md,
+  },
+  swipeCard: {
+    backgroundColor: colors.background,
+  },
+  swipeButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    width: ACTION_BUTTON_WIDTH,
+    minHeight: 72,
+  },
+  swipeEditButton: {
+    backgroundColor: colors.sky.foreground,
+  },
+  swipeDeleteButton: {
+    backgroundColor: colors.orange.foreground,
+  },
+  swipeButtonPressed: {
+    opacity: 0.85,
+  },
+  swipeButtonDisabled: {
+    opacity: 0.6,
   },
   footer: {
     position: 'absolute',

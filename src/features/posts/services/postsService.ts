@@ -108,6 +108,7 @@ export async function getPosts(
     .select(
       `
       id,
+      profile_id,
       content,
       content_type,
       created_at,
@@ -139,16 +140,18 @@ export async function getPosts(
   }
 
   const posts: Post[] = postsData.map((post) => {
-    const profile = getAuthor(post.profile);
+    const author = getAuthor(post.profile);
     const tagLabel = getPostTagLabel(post.content_type);
     return {
       id: String(post.id),
+      profileId: post.profile_id ? String(post.profile_id) : null,
+      isOwnPost: profile?.profile_id === post.profile_id,
       content: post.content,
       tag: tagLabel,
       timestamp: formatTimestamp(post.created_at),
-      userFullName: profile?.is_anonymous
+      userFullName: author?.is_anonymous
         ? 'Anonym'
-        : (profile?.name ?? 'Ukendt bruger'),
+        : (author?.name ?? 'Ukendt bruger'),
       badge: tagLabel,
     };
   });
@@ -192,6 +195,7 @@ export async function createPost(data: {
     .select(
       `
       id,
+      profile_id,
       content,
       content_type,
       created_at,
@@ -212,10 +216,40 @@ export async function createPost(data: {
 
   return {
     id: String(post.id),
+    profileId: post.profile_id ? String(post.profile_id) : null,
+    isOwnPost: true,
     content: post.content,
     tag: tagLabel,
     timestamp: formatTimestamp(post.created_at),
     userFullName: p?.is_anonymous ? 'Anonym' : (p?.name ?? 'Ukendt bruger'),
     badge: tagLabel,
   };
+}
+
+export async function deletePost(postId: string) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.user) {
+    return { error: new Error('Du skal være logget ind for at slette opslag') };
+  }
+
+  const profile = await getCurrentProfile(session.user.id);
+
+  if (!profile?.profile_id) {
+    return { error: new Error('Kunne ikke finde din profil') };
+  }
+
+  const { error } = await supabase
+    .from('posts')
+    .delete()
+    .eq('id', postId)
+    .eq('profile_id', profile.profile_id);
+
+  if (error) {
+    return { error: new Error(`Kunne ikke slette opslag: ${error.message}`) };
+  }
+
+  return { error: null };
 }
