@@ -14,6 +14,8 @@ import PostItem from '@/features/posts/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
 import { usePosts } from '@/features/posts/hooks/usePosts';
+import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
+import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
 
 const navigationItems: NavCardItem[] = [
   {
@@ -59,7 +61,7 @@ const navigationItems: NavCardItem[] = [
 ];
 
 export default function HomeScreen() {
-  const { posts: latestPosts } = usePosts({ amount: 4 });
+  const { posts: latestPosts, isLoading } = usePosts({ amount: 4 });
 
   return (
     <View style={styles.container}>
@@ -90,11 +92,17 @@ export default function HomeScreen() {
               />
             </Pressable>
           </View>
-          <FlatList
-            data={latestPosts}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.postStackItem}>
+
+          {isLoading ? (
+            <PostsLoadingStateCard style={styles.stateCard} />
+          ) : latestPosts.length === 0 ? (
+            <PostsEmptyStateCard style={styles.stateCard} />
+          ) : (
+            <FlatList
+              data={latestPosts}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <View style={styles.postStackItem}>
                 <PostItem
                   badge={item.badge}
                   timestamp={item.timestamp}
@@ -109,17 +117,18 @@ export default function HomeScreen() {
                   }
                 />
               </View>
-            )}
-            scrollEnabled={latestPosts.length > 1}
-            snapToAlignment="start"
-            snapToInterval={300 + space.md}
-            disableIntervalMomentum
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            decelerationRate="fast"
-            contentContainerStyle={styles.postList}
-            style={styles.postStack}
-          />
+              )}
+              scrollEnabled={latestPosts.length > 1}
+              snapToAlignment="start"
+              snapToInterval={300 + space.md}
+              disableIntervalMomentum
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              decelerationRate="fast"
+              contentContainerStyle={styles.postList}
+              style={styles.postStack}
+            />
+          )}
         </View>
 
         <View style={styles.navigation}>
@@ -206,5 +215,9 @@ const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
     marginTop: space.lg,
+  },
+  stateCard: {
+    gap: space.xs,
+    alignItems: 'center',
   },
 });

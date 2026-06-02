@@ -1,4 +1,10 @@
-import { View, StyleProp, StyleSheet, Pressable, ViewStyle } from 'react-native';
+import {
+  View,
+  StyleProp,
+  StyleSheet,
+  Pressable,
+  ViewStyle,
+} from 'react-native';
 import AppText from '@/components/AppText';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { colors } from '@/themes/colors';
@@ -41,21 +47,13 @@ export default function PostItem({
           <AppText variant="body">{content}</AppText>
         </View>
         <View style={styles.footer}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.xs,
-            }}
-          >
-            <MaterialIcons
-              name="chevron-right"
-              style={{ transform: [{ rotate: '90deg' }] }}
-              size={16}
-              color={colors.textMuted}
-            />
-            <AppText variant="secondary">Læs mere</AppText>
-          </View>
+          <MaterialIcons
+            name="chevron-right"
+            style={styles.footerIcon}
+            size={16}
+            color={colors.textMuted}
+          />
+          <AppText variant="secondary">Læs mere</AppText>
         </View>
       </Card>
     </Pressable>
@@ -76,5 +74,10 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  footerIcon: {
+    transform: [{ rotate: '90deg' }],
   },
 });

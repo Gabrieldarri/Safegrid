@@ -1,5 +1,4 @@
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
@@ -13,10 +12,11 @@ import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { usePosts } from '@/features/posts/hooks/usePosts';
-import Card from '@/components/Card';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { LinearGradient } from 'expo-linear-gradient';
+import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
+import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
 
 export default function PostsScreen() {
   const { posts, tags, selectedTag, handleTagPress, isLoading } = usePosts();
@@ -68,17 +68,9 @@ export default function PostsScreen() {
         </View>
 
         {isLoading ? (
-          <Card style={styles.stateCard}>
-            <ActivityIndicator color={colors.text} />
-            <AppText variant="secondary">Henter opslag...</AppText>
-          </Card>
+          <PostsLoadingStateCard style={styles.stateCard} />
         ) : posts.length === 0 ? (
-          <Card style={styles.stateCard}>
-            <AppText variant="heading2">Ingen opslag endnu</AppText>
-            <AppText variant="secondary">
-              Der er ikke nogen opslag i denne kategori lige nu.
-            </AppText>
-          </Card>
+          <PostsEmptyStateCard style={styles.stateCard} />
         ) : (
           <View style={styles.postsList}>
             {posts.map((post) => (
