@@ -15,7 +15,7 @@ import { TextField } from '@/components/TextField';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { useCreatePost } from '@/features/posts/hooks/useCreatePost';
-import { postTags } from '@/features/posts/types/postTagType';
+import { postTags } from '@/features/posts/constants';
 
 export default function CreatePostScreen() {
   const [content, setContent] = useState('');

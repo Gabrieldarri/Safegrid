@@ -1,4 +1,5 @@
 import { supabase } from '@/clients/supabase';
+import { postTags } from '@/features/posts/constants';
 import { Post } from '../types/postType';
 
 export type PostsFilter = {
@@ -75,6 +76,16 @@ function getAuthor(profileField: PostAuthor | PostAuthor[] | null | undefined) {
   return Array.isArray(profileField) ? (profileField[0] ?? null) : profileField;
 }
 
+function getPostTagLabel(contentType: string | null): string {
+  if (!contentType) return '';
+  const normalized = contentType.trim();
+  return postTags.includes(normalized as (typeof postTags)[number])
+    ? normalized
+    : '';
+}
+
+const ALL_TAGS = ['Alle', ...postTags] as const;
+
 export async function getPosts(
   filter?: PostsFilter,
   amount?: number,
@@ -83,13 +94,13 @@ export async function getPosts(
     data: { session },
   } = await supabase.auth.getSession();
   if (!session?.user) {
-    return { posts: [], tags: ['Alle'] };
+    return { posts: [], tags: [...ALL_TAGS] };
   }
 
   const profile = await getCurrentProfile(session.user.id);
 
   if (!profile?.community_id) {
-    return { posts: [], tags: ['Alle'] };
+    return { posts: [], tags: [...ALL_TAGS] };
   }
 
   let query = supabase
@@ -124,30 +135,27 @@ export async function getPosts(
   }
 
   if (!postsData) {
-    return { posts: [], tags: ['Alle'] };
+    return { posts: [], tags: [...ALL_TAGS] };
   }
 
   const posts: Post[] = postsData.map((post) => {
     const profile = getAuthor(post.profile);
+    const tagLabel = getPostTagLabel(post.content_type);
     return {
       id: String(post.id),
       content: post.content,
-      tag: post.content_type ?? '',
+      tag: tagLabel,
       timestamp: formatTimestamp(post.created_at),
       userFullName: profile?.is_anonymous
         ? 'Anonym'
         : (profile?.name ?? 'Ukendt bruger'),
-      badge: 'Medlem',
+      badge: tagLabel,
     };
   });
 
-  const tags = [
-    ...new Set(postsData.map((p) => p.content_type).filter(Boolean)),
-  ] as string[];
-
   return {
     posts,
-    tags: ['Alle', ...tags],
+    tags: [...ALL_TAGS],
   };
 }
 
@@ -200,13 +208,14 @@ export async function createPost(data: {
   }
 
   const p = getAuthor(post.profile);
+  const tagLabel = getPostTagLabel(post.content_type);
 
   return {
     id: String(post.id),
     content: post.content,
-    tag: post.content_type ?? '',
+    tag: tagLabel,
     timestamp: formatTimestamp(post.created_at),
     userFullName: p?.is_anonymous ? 'Anonym' : (p?.name ?? 'Ukendt bruger'),
-    badge: profile.membership_role ?? 'Medlem',
+    badge: tagLabel,
   };
 }

@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { postTags } from '@/features/posts/constants';
 import { getPosts } from '@/features/posts/services/postsService';
 
 type UsePostsOptions = {
   amount?: number;
 };
+
+const ALL_TAGS = ['Alle', ...postTags] as const;
 
 export function usePosts(options?: UsePostsOptions) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -15,11 +18,8 @@ export function usePosts(options?: UsePostsOptions) {
     queryFn: () => getPosts({ tag: filterTag }, options?.amount),
   });
 
-  const { posts, tags } = useMemo(
-    () => ({
-      posts: query.data?.posts ?? [],
-      tags: query.data?.tags ?? ['Alle'],
-    }),
+  const posts = useMemo(
+    () => query.data?.posts ?? [],
     [query.data],
   );
 
@@ -29,7 +29,7 @@ export function usePosts(options?: UsePostsOptions) {
 
   return {
     posts,
-    tags,
+    tags: [...ALL_TAGS],
     selectedTag,
     setSelectedTag,
     handleTagPress,
