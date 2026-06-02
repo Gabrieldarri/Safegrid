@@ -2,12 +2,10 @@ export type RoleColor = 'emerald' | 'teal' | 'sky' | 'orange' | 'purple';
 
 export type Contact = {
   id: string;
-  firstName: string;
-  lastName: string;
-  role: string;
-  roleColor: RoleColor;
-  phone: string;
-  address: string;
+  name: string;
+  role: string | null;
+  phone: string | null;
+  address: string | null;
 };
 
 export type NewContact = Omit<Contact, 'id'>;
@@ -15,8 +13,7 @@ export type NewContact = Omit<Contact, 'id'>;
 export type Agreement = {
   id: string;
   title: string;
-  description: string;
-  body: string;
+  content: string;
 };
 
 export type NewAgreement = Omit<Agreement, 'id'>;

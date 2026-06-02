@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
-import { router, useFocusEffect } from 'expo-router';
+import { useState } from 'react';
+import { router } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -15,16 +15,9 @@ import AgreementItem from '@/features/community/components/AgreementItem';
 const MAX_VISIBLE_CONTACTS = 5;
 
 export default function CommunityScreen() {
-  const { contacts, lastUpdated, isLoading: contactsLoading, refresh: refreshContacts } = useContacts();
-  const { agreements, isLoading: agreementsLoading, refresh: refreshAgreements } = useAgreements();
+  const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
+  const { agreements, isLoading: agreementsLoading } = useAgreements();
   const [showAllContacts, setShowAllContacts] = useState(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      refreshContacts();
-      refreshAgreements();
-    }, [])
-  );
 
   const visibleContacts = showAllContacts
     ? contacts
@@ -95,20 +88,23 @@ export default function CommunityScreen() {
               <AgreementItem
                 key={agreement.id}
                 agreement={agreement}
-                onPress={() => router.push({
-                  pathname: '/community/agreement-view',
-                  params: { title: agreement.title, description: agreement.description, body: agreement.body },
-                })}
+                onPress={() =>
+                  router.push({
+                    pathname: '/community/agreement-view',
+                    params: { title: agreement.title, content: agreement.content },
+                  })
+                }
               />
             ))}
           </View>
         </View>
 
-        <View style={styles.footer}>
-          <AppText variant="secondary">Sidst opdateret: {lastUpdated}</AppText>
-        </View>
+        {lastUpdated ? (
+          <View style={styles.footer}>
+            <AppText variant="secondary">Sidst opdateret: {lastUpdated}</AppText>
+          </View>
+        ) : null}
       </ScrollView>
-
     </View>
   );
 }

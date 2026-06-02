@@ -20,6 +20,7 @@ type TextFieldProps = {
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: TextInputProps['autoCapitalize'];
   editable?: boolean;
+  multiline?: boolean;
 };
 
 export function TextField({
@@ -31,12 +32,13 @@ export function TextField({
   keyboardType,
   autoCapitalize = 'none',
   editable = true,
+  multiline = false,
 }: TextFieldProps) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={[styles.input, error && styles.inputError]}
+        style={[styles.input, multiline && styles.inputMultiline, error && styles.inputError]}
         value={value}
         onChangeText={onChangeText}
         secureTextEntry={secureTextEntry}
@@ -44,6 +46,8 @@ export function TextField({
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
         editable={editable}
+        multiline={multiline}
+        textAlignVertical={multiline ? 'top' : 'center'}
         placeholderTextColor={colors.textMuted}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -73,6 +77,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
+  },
+  inputMultiline: {
+    minHeight: 120,
+    paddingTop: space.md,
   },
   inputError: {
     borderColor: colors.orange.foreground,

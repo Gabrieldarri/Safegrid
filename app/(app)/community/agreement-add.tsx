@@ -1,23 +1,24 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import FormButtonRow from '@/components/FormButtonRow';
 import { TextField } from '@/components/TextField';
-import { useAgreements } from '@/features/community/hooks/useAgreements';
+import { useCreateAgreement } from '@/features/community/hooks/useCreateAgreement';
 import { space } from '@/themes/space';
 
 export default function AgreementAddScreen() {
-  const { addAgreement } = useAgreements();
+  const createAgreement = useCreateAgreement({
+    onSuccess: () => router.back(),
+    onError: (error) => Alert.alert('Fejl', error.message),
+  });
   const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [body, setBody] = useState('');
+  const [content, setContent] = useState('');
 
-  const isValid = title.trim() && description.trim() && body.trim();
+  const isValid = title.trim() && content.trim();
 
-  async function handleSave() {
+  function handleSave() {
     if (!isValid) return;
-    await addAgreement({ title, description, body });
-    router.back();
+    createAgreement.mutate({ title, content });
   }
 
   return (
@@ -31,9 +32,14 @@ export default function AgreementAddScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <TextField label="Titel" value={title} onChangeText={setTitle} autoCapitalize="sentences" />
-        <TextField label="Kort beskrivelse" value={description} onChangeText={setDescription} autoCapitalize="sentences" />
-        <TextField label="Indhold" value={body} onChangeText={setBody} autoCapitalize="sentences" />
-        <FormButtonRow onCancel={() => router.back()} onConfirm={handleSave} confirmLabel="Tilføj aftale" disabled={!isValid} />
+        <TextField label="Indhold" value={content} onChangeText={setContent} autoCapitalize="sentences" multiline />
+        <FormButtonRow
+          onCancel={() => router.back()}
+          onConfirm={handleSave}
+          confirmLabel="Tilføj aftale"
+          disabled={!isValid}
+          loading={createAgreement.isPending}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );

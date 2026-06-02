@@ -19,7 +19,7 @@ export default function AgreementItem({ agreement, onPress }: Props) {
       </View>
       <View style={styles.text}>
         <AppText variant="title">{agreement.title}</AppText>
-        <AppText variant="secondary">{agreement.description}</AppText>
+        <AppText variant="secondary" numberOfLines={1}>{agreement.content}</AppText>
       </View>
       <MaterialIcons name="chevron-right" size={20} color={colors.textMuted} />
     </Pressable>

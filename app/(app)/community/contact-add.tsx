@@ -1,28 +1,26 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import FormButtonRow from '@/components/FormButtonRow';
 import { TextField } from '@/components/TextField';
-import RoleColorPicker from '@/features/community/components/RoleColorPicker';
-import { useContacts } from '@/features/community/hooks/useContacts';
+import { useCreateContact } from '@/features/community/hooks/useCreateContact';
 import { space } from '@/themes/space';
-import type { RoleColor } from '@/features/community/types';
 
 export default function ContactAddScreen() {
-  const { addContact } = useContacts();
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  const createContact = useCreateContact({
+    onSuccess: () => router.back(),
+    onError: (error) => Alert.alert('Fejl', error.message),
+  });
+  const [name, setName] = useState('');
   const [role, setRole] = useState('');
-  const [roleColor, setRoleColor] = useState<RoleColor>('emerald');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
 
-  const isValid = firstName.trim() && lastName.trim() && role.trim() && phone.trim();
+  const isValid = name.trim() && role.trim() && phone.trim();
 
-  async function handleSave() {
+  function handleSave() {
     if (!isValid) return;
-    await addContact({ firstName, lastName, role, roleColor, phone, address });
-    router.back();
+    createContact.mutate({ name, role, phone, address });
   }
 
   return (
@@ -35,13 +33,17 @@ export default function ContactAddScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <TextField label="Fornavn" value={firstName} onChangeText={setFirstName} autoCapitalize="words" />
-        <TextField label="Efternavn" value={lastName} onChangeText={setLastName} autoCapitalize="words" />
+        <TextField label="Navn" value={name} onChangeText={setName} autoCapitalize="words" />
         <TextField label="Rolle (fx Elektriker, VVS)" value={role} onChangeText={setRole} autoCapitalize="words" />
-        <RoleColorPicker value={roleColor} onChange={setRoleColor} />
         <TextField label="Telefonnummer" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
         <TextField label="Adresse" value={address} onChangeText={setAddress} autoCapitalize="words" />
-        <FormButtonRow onCancel={() => router.back()} onConfirm={handleSave} confirmLabel="Tilføj person" disabled={!isValid} />
+        <FormButtonRow
+          onCancel={() => router.back()}
+          onConfirm={handleSave}
+          confirmLabel="Tilføj person"
+          disabled={!isValid}
+          loading={createContact.isPending}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
