@@ -18,6 +18,7 @@ type ProfileLookup = {
 
 type PostAuthor = {
   name: string | null;
+  is_anonymous: boolean | null;
 };
 
 function formatTimestamp(iso: string | null): string {
@@ -100,7 +101,8 @@ export async function getPosts(
       content_type,
       created_at,
       profile:profiles!posts_profile_id_fkey (
-        name
+        name,
+        is_anonymous
       )
     `,
     )
@@ -132,7 +134,9 @@ export async function getPosts(
       content: post.content,
       tag: post.content_type ?? '',
       timestamp: formatTimestamp(post.created_at),
-      userFullName: profile?.name ?? 'Ukendt bruger',
+      userFullName: profile?.is_anonymous
+        ? 'Anonym'
+        : (profile?.name ?? 'Ukendt bruger'),
       badge: 'Medlem',
     };
   });
@@ -184,7 +188,8 @@ export async function createPost(data: {
       content_type,
       created_at,
       profile:profiles!posts_profile_id_fkey (
-        name
+        name,
+        is_anonymous
       )
     `,
     )
@@ -201,7 +206,7 @@ export async function createPost(data: {
     content: post.content,
     tag: post.content_type ?? '',
     timestamp: formatTimestamp(post.created_at),
-    userFullName: p?.name ?? 'Ukendt bruger',
+    userFullName: p?.is_anonymous ? 'Anonym' : (p?.name ?? 'Ukendt bruger'),
     badge: profile.membership_role ?? 'Medlem',
   };
 }
