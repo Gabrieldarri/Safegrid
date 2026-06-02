@@ -33,7 +33,7 @@ export function OfflineSignOutDialog({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.title}>Sign out while offline?</Text>
+          <Text style={styles.title}>Sign out?</Text>
           <Text style={styles.message}>
             If you sign out now, offline login on this device will be removed.
             You will need an internet connection to log in again.
@@ -127,9 +127,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   confirmButton: {
-    backgroundColor: colors.emerald.background,
+    backgroundColor: colors.orange.background,
     borderWidth: 1,
-    borderColor: colors.emerald.foreground,
+    borderColor: colors.orange.foreground,
   },
   buttonPressed: {
     opacity: 0.85,
