@@ -4,10 +4,9 @@ import AppText from '@/components/AppText';
 import { space } from '@/themes/space';
 
 export default function AgreementViewScreen() {
-  const { title, content } = useLocalSearchParams<{
-    title: string;
-    content: string;
-  }>();
+  const params = useLocalSearchParams();
+  const title = typeof params.title === 'string' ? params.title : '';
+  const content = typeof params.content === 'string' ? params.content : '';
 
   return (
     <ScrollView

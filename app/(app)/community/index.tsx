@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { router } from 'expo-router';
@@ -19,8 +19,8 @@ const MAX_VISIBLE_CONTACTS = 5;
 export default function CommunityScreen() {
   const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
   const { agreements, isLoading: agreementsLoading } = useAgreements();
-  const deleteContact = useDeleteContact();
-  const deleteAgreement = useDeleteAgreement();
+  const deleteContact = useDeleteContact({ onError: (e) => Alert.alert('Fejl', e.message) });
+  const deleteAgreement = useDeleteAgreement({ onError: (e) => Alert.alert('Fejl', e.message) });
   const [showAllContacts, setShowAllContacts] = useState(false);
 
   const visibleContacts = showAllContacts
@@ -45,7 +45,7 @@ export default function CommunityScreen() {
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <AppText variant="heading">Kontakt personer</AppText>
+            <AppText variant="heading">Kontaktpersoner</AppText>
             <Pressable onPress={() => router.push('/community/contact-add')} style={styles.addButton}>
               <MaterialIcons name="add" size={16} color={colors.emerald.foreground} />
               <AppText variant="secondary" style={styles.addButtonText}>

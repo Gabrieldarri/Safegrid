@@ -121,11 +121,35 @@ export async function createAgreement(data: NewAgreement): Promise<Agreement> {
 }
 
 export async function deleteContact(id: string): Promise<void> {
-  const { error } = await supabase.from('contacts').delete().eq('id', id);
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) throw new Error('Du skal være logget ind');
+
+  const communityId = await getCommunityId(session.user.id);
+  if (!communityId) throw new Error('Kunne ikke finde dit community');
+
+  const { error } = await supabase
+    .from('contacts')
+    .delete()
+    .eq('id', id)
+    .eq('community_id', communityId);
   if (error) throw new Error(`Kunne ikke slette kontakt: ${error.message}`);
 }
 
 export async function deleteAgreement(id: string): Promise<void> {
-  const { error } = await supabase.from('protocols').delete().eq('id', id);
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) throw new Error('Du skal være logget ind');
+
+  const communityId = await getCommunityId(session.user.id);
+  if (!communityId) throw new Error('Kunne ikke finde dit community');
+
+  const { error } = await supabase
+    .from('protocols')
+    .delete()
+    .eq('id', id)
+    .eq('community_id', communityId);
   if (error) throw new Error(`Kunne ikke slette aftale: ${error.message}`);
 }
