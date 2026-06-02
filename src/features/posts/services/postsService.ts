@@ -11,8 +11,8 @@ export type PostsResponse = {
 };
 
 type ProfileLookup = {
-  id: string;
-  community_id: string;
+  profile_id: string | null;
+  community_id: string | null;
 };
 
 type PostAuthor = {
@@ -35,19 +35,37 @@ function formatTimestamp(iso: string | null): string {
 async function getCurrentProfile(
   userId: string,
 ): Promise<ProfileLookup | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, community_id')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const [profileResult, membershipResult] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('id')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from('community_memberships')
+      .select('community_id')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
 
-  if (error) {
-    throw new Error(`Kunne ikke hente profil: ${error.message}`);
+  if (profileResult.error) {
+    throw new Error(`Kunne ikke hente profil: ${profileResult.error.message}`);
   }
 
-  return data;
+  if (membershipResult.error) {
+    throw new Error(
+      `Kunne ikke hente community-medlemskab: ${membershipResult.error.message}`,
+    );
+  }
+
+  return {
+    profile_id: profileResult.data?.id ?? null,
+    community_id: membershipResult.data?.community_id ?? null,
+  };
 }
 
 function getAuthor(profileField: PostAuthor | PostAuthor[] | null | undefined) {
@@ -147,12 +165,16 @@ export async function createPost(data: {
     throw new Error('Kunne ikke finde din lokation');
   }
 
+  if (!profile.profile_id) {
+    throw new Error('Kunne ikke finde din profil');
+  }
+
   const { data: post, error } = await supabase
     .from('posts')
     .insert({
       content: data.content,
       content_type: data.content_type,
-      profile_id: profile.id,
+      profile_id: profile.profile_id,
       community_id: profile.community_id,
     })
     .select(
