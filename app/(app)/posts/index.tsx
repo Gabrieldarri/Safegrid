@@ -196,6 +196,8 @@ function SwipeablePostRow({
     <View style={styles.swipeRow}>
       <View style={styles.swipeActions}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Rediger opslag"
           style={({ pressed }) => [
             styles.swipeButton,
             styles.swipeEditButton,
@@ -207,10 +209,19 @@ function SwipeablePostRow({
             onEditPost(post.id);
           }}
         >
-          <MaterialIcons name="edit" size={22} color={colors.text} />
+          <MaterialIcons
+            name="edit"
+            size={22}
+            color={colors.text}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          />
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isDeleting ? 'Sletter opslag' : 'Slet opslag'}
+          accessibilityState={{ disabled: isDeleting }}
           style={({ pressed }) => [
             styles.swipeButton,
             styles.swipeDeleteButton,
@@ -224,7 +235,13 @@ function SwipeablePostRow({
           }}
           disabled={isDeleting}
         >
-          <MaterialIcons name="delete-outline" size={22} color={colors.text} />
+          <MaterialIcons
+            name="delete-outline"
+            size={22}
+            color={colors.text}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          />
         </Pressable>
       </View>
 

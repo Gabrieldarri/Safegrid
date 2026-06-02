@@ -68,9 +68,6 @@ export function usePosts(options?: UsePostsOptions) {
         queryClient.setQueryData(queryKey, context.previous);
       }
     },
-    onSettled: () => {
-      void query.refetch();
-    },
   });
 
   const refreshPosts = async () => {
