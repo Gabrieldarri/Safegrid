@@ -14,7 +14,6 @@ export type PostsResponse = {
 type ProfileLookup = {
   profile_id: string | null;
   community_id: string | null;
-  membership_role: string | null;
 };
 
 type PostAuthor = {
@@ -47,7 +46,7 @@ async function getCurrentProfile(
       .maybeSingle(),
     supabase
       .from('community_memberships')
-      .select('community_id, role')
+      .select('community_id')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -67,7 +66,6 @@ async function getCurrentProfile(
   return {
     profile_id: profileResult.data?.id ?? null,
     community_id: membershipResult.data?.community_id ?? null,
-    membership_role: membershipResult.data?.role ?? null,
   };
 }
 
@@ -235,17 +233,28 @@ export async function deletePost(postId: string) {
     return { error: new Error('Du skal være logget ind for at slette opslag') };
   }
 
-  const profile = await getCurrentProfile(session.user.id);
+  const { data: profilesData, error: profilesError } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('user_id', session.user.id);
 
-  if (!profile?.profile_id) {
-    return { error: new Error('Kunne ikke finde din profil') };
+  if (profilesError) {
+    return {
+      error: new Error(`Kunne ikke slette opslag: ${profilesError.message}`),
+    };
+  }
+
+  const ownProfileIds = (profilesData ?? []).map((p) => p.id).filter(Boolean);
+
+  if (ownProfileIds.length === 0) {
+    return { error: new Error('Kunne ikke slette opslaget') };
   }
 
   const { error } = await supabase
     .from('posts')
     .delete()
     .eq('id', postId)
-    .eq('profile_id', profile.profile_id);
+    .in('profile_id', ownProfileIds);
 
   if (error) {
     return { error: new Error(`Kunne ikke slette opslag: ${error.message}`) };

@@ -35,8 +35,12 @@ type SwipeablePostRowProps = {
   onRequestClose: () => void;
 };
 
-const ACTION_BUTTON_WIDTH = 56;
+const ACTION_BUTTON_WIDTH = 76;
 const SWIPE_ACTION_WIDTH = ACTION_BUTTON_WIDTH * 2;
+const SWIPE_OPEN_EXTRA = 16;
+const SWIPE_OPEN_POSITION = SWIPE_ACTION_WIDTH + SWIPE_OPEN_EXTRA;
+const SWIPE_OVERSHOOT = 36;
+const SWIPE_OVERSHOOT_RESISTANCE = 0.6;
 
 function SwipeablePostRow({
   post,
@@ -51,6 +55,7 @@ function SwipeablePostRow({
   const translateX = useRef(new Animated.Value(0)).current;
   const translateXValueRef = useRef(0);
   const dragStartRef = useRef(0);
+  const didDragRef = useRef(false);
 
   useEffect(() => {
     const id = translateX.addListener(({ value }) => {
@@ -66,16 +71,18 @@ function SwipeablePostRow({
     Animated.spring(translateX, {
       toValue: 0,
       useNativeDriver: true,
-      bounciness: 0,
+      tension: 150,
+      friction: 18,
     }).start();
   };
 
   const openActions = () => {
     onRequestOpen(post.id);
     Animated.spring(translateX, {
-      toValue: -SWIPE_ACTION_WIDTH,
+      toValue: -SWIPE_OPEN_POSITION,
       useNativeDriver: true,
-      bounciness: 0,
+      tension: 170,
+      friction: 16,
     }).start();
   };
 
@@ -91,19 +98,45 @@ function SwipeablePostRow({
       onMoveShouldSetPanResponder: (_, gestureState) =>
         Math.abs(gestureState.dx) > 8 && Math.abs(gestureState.dy) < 12,
       onPanResponderGrant: () => {
+        didDragRef.current = false;
         translateX.stopAnimation((value) => {
           dragStartRef.current = value;
         });
       },
       onPanResponderMove: (_, gestureState) => {
+        if (Math.abs(gestureState.dx) > 6) {
+          didDragRef.current = true;
+        }
+
         const next = dragStartRef.current + gestureState.dx;
-        const clamped = Math.max(-SWIPE_ACTION_WIDTH, Math.min(0, next));
-        translateX.setValue(clamped);
+        if (next >= 0) {
+          translateX.setValue(0);
+          return;
+        }
+
+        if (next < -SWIPE_OPEN_POSITION) {
+          const overshootDistance = Math.min(
+            SWIPE_OVERSHOOT,
+            Math.abs(next + SWIPE_OPEN_POSITION),
+          );
+          const resisted =
+            -SWIPE_OPEN_POSITION -
+            overshootDistance * SWIPE_OVERSHOOT_RESISTANCE;
+          translateX.setValue(resisted);
+          return;
+        }
+
+        translateX.setValue(next);
       },
       onPanResponderRelease: (_, gestureState) => {
+        if (!didDragRef.current) {
+          closeActions();
+          return;
+        }
+
         const shouldOpen =
-          translateXValueRef.current < -SWIPE_ACTION_WIDTH / 2 ||
-          gestureState.vx < -0.35;
+          translateXValueRef.current < -SWIPE_OPEN_POSITION / 2 ||
+          (gestureState.vx < -0.35 && gestureState.dx < -16);
 
         if (shouldOpen) {
           openActions();
@@ -166,6 +199,7 @@ function SwipeablePostRow({
           timestamp={post.timestamp}
           content={post.content}
           userFullName={post.userFullName}
+          style={styles.swipePostCard}
           onPress={() => {
             closeActions();
             onRequestClose();
@@ -198,7 +232,6 @@ export default function PostsScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-        onScrollBeginDrag={() => setOpenRowId(null)}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -365,23 +398,31 @@ const styles = StyleSheet.create({
   },
   swipeRow: {
     position: 'relative',
-    marginBottom: space.md,
+    borderRadius: space.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.foreground,
+    overflow: 'hidden',
   },
   swipeCard: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.foreground,
+  },
+  swipePostCard: {
+    borderWidth: 0,
+    borderRadius: 0,
   },
   swipeButton: {
     justifyContent: 'center',
     alignItems: 'center',
     flex: 1,
     width: ACTION_BUTTON_WIDTH,
-    minHeight: 72,
+    minHeight: 64,
   },
   swipeEditButton: {
-    backgroundColor: colors.sky.foreground,
+    backgroundColor: colors.edit,
   },
   swipeDeleteButton: {
-    backgroundColor: colors.orange.foreground,
+    backgroundColor: colors.delete,
   },
   swipeButtonPressed: {
     opacity: 0.85,
