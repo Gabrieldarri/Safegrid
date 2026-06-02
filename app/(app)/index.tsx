@@ -103,20 +103,20 @@ export default function HomeScreen() {
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
                 <View style={styles.postStackItem}>
-                <PostItem
-                  badge={item.badge}
-                  timestamp={item.timestamp}
-                  content={item.content}
-                  userFullName={item.userFullName}
-                  style={styles.postStackCard}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/post-single',
-                      params: { id: item.id },
-                    })
-                  }
-                />
-              </View>
+                  <PostItem
+                    badge={item.badge}
+                    timestamp={item.timestamp}
+                    content={item.content}
+                    userFullName={item.userFullName}
+                    style={styles.postStackCard}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/post-single',
+                        params: { id: item.id },
+                      })
+                    }
+                  />
+                </View>
               )}
               scrollEnabled={latestPosts.length > 1}
               snapToAlignment="start"
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   postStack: {
     width: '100%',
-    minHeight: 180,
+    minHeight: 140,
   },
   postList: {
     gap: space.xs,

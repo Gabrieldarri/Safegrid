@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     marginVertical: space.sm,
   },
   footer: {
+    marginTop: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
