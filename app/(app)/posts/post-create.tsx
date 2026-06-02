@@ -8,29 +8,21 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import AppText from '@/components/AppText';
 import Badge from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
-import { createPost } from '@/features/posts/services/postsService';
+import { useCreatePost } from '@/features/posts/hooks/useCreatePost';
 import { postTags } from '@/features/posts/types/postTagType';
 
 export default function CreatePostScreen() {
   const [content, setContent] = useState('');
   const [selectedTag, setSelectedTag] = useState('');
-  const queryClient = useQueryClient();
 
-  const mutation = useMutation({
-    mutationFn: () =>
-      createPost({
-        content,
-        content_type: selectedTag,
-      }),
+  const mutation = useCreatePost({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
       router.back();
     },
   });
@@ -95,7 +87,12 @@ export default function CreatePostScreen() {
           <View style={styles.spacer} />
           <Button
             title={mutation.isPending ? 'Opretter...' : 'Opret opslag'}
-            onPress={() => mutation.mutate()}
+            onPress={() =>
+              mutation.mutate({
+                content,
+                content_type: selectedTag,
+              })
+            }
             disabled={!isValid}
             loading={mutation.isPending}
             size="default"
