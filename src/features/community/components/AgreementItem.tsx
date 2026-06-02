@@ -21,19 +21,21 @@ export default function AgreementItem({ agreement, onPress, onDelete }: Props) {
   }
 
   return (
-    <Pressable onPress={onPress} style={styles.container}>
-      <View style={styles.icon}>
-        <MaterialIcons name="description" size={20} color={colors.orange.foreground} />
-      </View>
-      <View style={styles.text}>
-        <AppText variant="title">{agreement.title}</AppText>
-        <AppText variant="secondary" numberOfLines={1}>{agreement.content}</AppText>
-      </View>
-      <Pressable onPress={handleDelete} hitSlop={8}>
+    <View style={styles.container}>
+      <Pressable onPress={onPress} style={styles.row}>
+        <View style={styles.icon}>
+          <MaterialIcons name="description" size={20} color={colors.orange.foreground} />
+        </View>
+        <View style={styles.text}>
+          <AppText variant="title">{agreement.title}</AppText>
+          <AppText variant="secondary" numberOfLines={1}>{agreement.content}</AppText>
+        </View>
+        <MaterialIcons name="chevron-right" size={20} color={colors.textMuted} />
+      </Pressable>
+      <Pressable onPress={handleDelete} hitSlop={8} style={styles.deleteButton}>
         <MaterialIcons name="delete-outline" size={18} color={colors.textMuted} />
       </Pressable>
-      <MaterialIcons name="chevron-right" size={20} color={colors.textMuted} />
-    </Pressable>
+    </View>
   );
 }
 
@@ -41,12 +43,19 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
     backgroundColor: colors.foreground,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: space.lg,
+    paddingVertical: space.lg,
+    paddingLeft: space.lg,
+    paddingRight: space.md,
+  },
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
   },
   icon: {
     width: 40,
@@ -59,5 +68,8 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: space.xxs,
+  },
+  deleteButton: {
+    paddingLeft: space.md,
   },
 });

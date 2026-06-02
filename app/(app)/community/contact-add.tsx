@@ -20,7 +20,7 @@ export default function ContactAddScreen() {
 
   function handleSave() {
     if (!isValid) return;
-    createContact.mutate({ name, role, phone, address });
+    createContact.mutate({ name: name.trim(), role: role.trim(), phone: phone.trim(), address: address.trim() });
   }
 
   return (

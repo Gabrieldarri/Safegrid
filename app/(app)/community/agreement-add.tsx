@@ -18,7 +18,7 @@ export default function AgreementAddScreen() {
 
   function handleSave() {
     if (!isValid) return;
-    createAgreement.mutate({ title, content });
+    createAgreement.mutate({ title: title.trim(), content: content.trim() });
   }
 
   return (
