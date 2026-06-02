@@ -41,6 +41,8 @@ const SWIPE_OPEN_EXTRA = 16;
 const SWIPE_OPEN_POSITION = SWIPE_ACTION_WIDTH + SWIPE_OPEN_EXTRA;
 const SWIPE_OVERSHOOT = 36;
 const SWIPE_OVERSHOOT_RESISTANCE = 0.6;
+const OPEN_POSITION = -SWIPE_OPEN_POSITION;
+const SNAP_THRESHOLD = 8;
 
 function SwipeablePostRow({
   post,
@@ -67,7 +69,19 @@ function SwipeablePostRow({
     };
   }, [translateX]);
 
-  const closeActions = () => {
+  const isNearOpen = (value = translateXValueRef.current) =>
+    value <= OPEN_POSITION + SNAP_THRESHOLD;
+
+  const isNearClosed = (value = translateXValueRef.current) =>
+    value >= -SNAP_THRESHOLD;
+
+  const snapClosed = () => {
+    translateX.stopAnimation();
+    if (isNearClosed()) {
+      translateX.setValue(0);
+      return;
+    }
+
     Animated.spring(translateX, {
       toValue: 0,
       useNativeDriver: true,
@@ -76,19 +90,42 @@ function SwipeablePostRow({
     }).start();
   };
 
-  const openActions = () => {
-    onRequestOpen(post.id);
+  const snapOpen = () => {
+    translateX.stopAnimation();
+    if (isNearOpen()) {
+      translateX.setValue(OPEN_POSITION);
+      return;
+    }
+
     Animated.spring(translateX, {
-      toValue: -SWIPE_OPEN_POSITION,
+      toValue: OPEN_POSITION,
       useNativeDriver: true,
       tension: 170,
       friction: 16,
     }).start();
   };
 
+  const closeActions = () => {
+    snapClosed();
+  };
+
+  const openActions = () => {
+    if (!isOpen) {
+      onRequestOpen(post.id);
+    }
+    snapOpen();
+  };
+
   useEffect(() => {
-    if (!isOpen && translateXValueRef.current !== 0) {
-      closeActions();
+    if (isOpen) {
+      if (!isNearOpen()) {
+        snapOpen();
+      }
+      return;
+    }
+
+    if (!isNearClosed()) {
+      snapClosed();
     }
   }, [isOpen]);
 
@@ -114,14 +151,13 @@ function SwipeablePostRow({
           return;
         }
 
-        if (next < -SWIPE_OPEN_POSITION) {
+        if (next < OPEN_POSITION) {
           const overshootDistance = Math.min(
             SWIPE_OVERSHOOT,
-            Math.abs(next + SWIPE_OPEN_POSITION),
+            Math.abs(next - OPEN_POSITION),
           );
           const resisted =
-            -SWIPE_OPEN_POSITION -
-            overshootDistance * SWIPE_OVERSHOOT_RESISTANCE;
+            OPEN_POSITION - overshootDistance * SWIPE_OVERSHOOT_RESISTANCE;
           translateX.setValue(resisted);
           return;
         }
@@ -130,12 +166,14 @@ function SwipeablePostRow({
       },
       onPanResponderRelease: (_, gestureState) => {
         if (!didDragRef.current) {
-          closeActions();
+          if (isOpen || isNearOpen()) {
+            snapOpen();
+          }
           return;
         }
 
         const shouldOpen =
-          translateXValueRef.current < -SWIPE_OPEN_POSITION / 2 ||
+          translateXValueRef.current < OPEN_POSITION / 2 ||
           (gestureState.vx < -0.35 && gestureState.dx < -16);
 
         if (shouldOpen) {
