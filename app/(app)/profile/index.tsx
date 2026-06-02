@@ -1,11 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import AppText from '@/components/AppText';
 import { OfflineSignOutDialog } from '@/features/auth/components/OfflineSignOutDialog';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useSignOut } from '@/features/auth/hooks/useSignOut';
+import { useProfile } from '@/features/profile/hooks/useProfile';
 import { hapticLightPress } from '@/lib/haptics';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
@@ -13,8 +12,14 @@ import { space } from '@/themes/space';
 import { text } from '@/themes/text';
 
 export default function ProfileScreen() {
-  const { session } = useAuth();
-  const [isAnonymous, setIsAnonymous] = useState(false);
+  const {
+    displayName,
+    email,
+    isAnonymous,
+    isSavingAnonymous,
+    isProfileLoading,
+    toggleAnonymous,
+  } = useProfile();
   const {
     handleSignOutPress,
     confirmSignOut,
@@ -22,12 +27,6 @@ export default function ProfileScreen() {
     dialogVisible,
     signingOut,
   } = useSignOut();
-
-  const email = session?.user.email ?? '';
-  const displayName =
-    (session?.user.user_metadata?.full_name as string | undefined) ??
-    email.split('@')[0] ??
-    'Bruger';
 
   return (
     <View style={styles.container}>
@@ -48,16 +47,18 @@ export default function ProfileScreen() {
           <Pressable
             onPress={() => {
               hapticLightPress();
-              setIsAnonymous((prev) => !prev);
+              toggleAnonymous();
             }}
             style={({ pressed }) => [
               styles.checkbox,
               isAnonymous && styles.checkboxChecked,
+              isSavingAnonymous && styles.checkboxDisabled,
               pressed && styles.checkboxPressed,
             ]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isAnonymous }}
             accessibilityLabel="Vær anonym"
+            disabled={isSavingAnonymous || isProfileLoading}
           >
             {isAnonymous ? (
               <MaterialIcons name="check" size={18} color={colors.background} />
@@ -148,6 +149,9 @@ const styles = StyleSheet.create({
   },
   checkboxPressed: {
     opacity: 0.85,
+  },
+  checkboxDisabled: {
+    opacity: 0.6,
   },
   signOut: {
     width: '100%',
