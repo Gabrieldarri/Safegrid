@@ -24,6 +24,16 @@ export default function AppLayout() {
           header: () => <HeaderGeneral Title="Lokale Opslag" />,
         }}
       />
+      <Stack.Screen
+        name="post-create"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+        }}
+      />
     </Stack>
   );
 }

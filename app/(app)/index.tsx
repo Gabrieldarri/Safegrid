@@ -10,39 +10,12 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import AppText from '@/components/AppText';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import PostItem from '@/components/PostItem';
+import PostItem from '@/features/posts/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useSignOut } from '@/features/auth/hooks/useSignOut';
-import type { ConnectionMode } from '@/features/auth/state/auth$';
-
-const latestPosts = [
-  {
-    id: '1',
-    content:
-      'Der er rapporteret om oversvømmelse i området efter kraftig regn. Vær opmærksom på vand på vejene og følg myndighedernes anvisninger.',
-    timestamp: '5 maj, 2026 - 15:45',
-    userFullName: 'Mette Jensen',
-    badge: 'Formand',
-  },
-  {
-    id: '2',
-    content:
-      'Der er en større brand i nærheden, og myndighederne har beordret evakuering af området. Følg de officielle kanaler for opdateringer og sikkerhedsvejledninger.',
-    timestamp: '5 maj, 2026 - 14:30',
-    userFullName: 'Lars Pedersen',
-    badge: 'IT Ansvarlig',
-  },
-  {
-    id: '3',
-    content:
-      'Der er en strømafbrydelse i området på grund af en fejl i elnettet. El-selskabet arbejder på at løse problemet, og der forventes genoprettelse inden for de næste par timer.',
-    timestamp: '5 maj, 2026 - 13:15',
-    userFullName: 'Sofie Andersen',
-    badge: 'Vand Mand!',
-  },
-];
+import { usePosts } from '@/features/posts/hooks/usePosts';
+import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
+import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
 
 const navigationItems: NavCardItem[] = [
   {
@@ -88,6 +61,8 @@ const navigationItems: NavCardItem[] = [
 ];
 
 export default function HomeScreen() {
+  const { posts: latestPosts, isLoading } = usePosts({ amount: 4 });
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -106,7 +81,7 @@ export default function HomeScreen() {
           <View style={styles.latestPostsHeader}>
             <AppText variant="heading">Seneste opslag</AppText>
             <Pressable
-              onPress={() => router.push('/opslag')}
+              onPress={() => router.push('/posts')}
               style={{ flexDirection: 'row' }}
             >
               <AppText variant="secondary">Se alle</AppText>
@@ -117,27 +92,43 @@ export default function HomeScreen() {
               />
             </Pressable>
           </View>
-          <FlatList
-            data={latestPosts}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.postStackItem}>
-                <PostItem
-                  badge={item.badge}
-                  timestamp={item.timestamp}
-                  content={item.content}
-                  userFullName={item.userFullName}
-                  compact
-                />
-              </View>
-            )}
-            scrollEnabled={latestPosts.length > 1}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            decelerationRate="fast"
-            contentContainerStyle={styles.postList}
-            style={styles.postStack}
-          />
+
+          {isLoading ? (
+            <PostsLoadingStateCard style={styles.stateCard} />
+          ) : latestPosts.length === 0 ? (
+            <PostsEmptyStateCard style={styles.stateCard} />
+          ) : (
+            <FlatList
+              data={latestPosts}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <View style={styles.postStackItem}>
+                  <PostItem
+                    badge={item.badge}
+                    timestamp={item.timestamp}
+                    content={item.content}
+                    userFullName={item.userFullName}
+                    style={styles.postStackCard}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/post-single',
+                        params: { id: item.id },
+                      })
+                    }
+                  />
+                </View>
+              )}
+              scrollEnabled={latestPosts.length > 1}
+              snapToAlignment="start"
+              snapToInterval={300 + space.md}
+              disableIntervalMomentum
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              decelerationRate="fast"
+              contentContainerStyle={styles.postList}
+              style={styles.postStack}
+            />
+          )}
         </View>
 
         <View style={styles.navigation}>
@@ -194,7 +185,7 @@ const styles = StyleSheet.create({
   },
   postStack: {
     width: '100%',
-    minHeight: 180,
+    minHeight: 140,
   },
   postList: {
     gap: space.xs,
@@ -202,6 +193,10 @@ const styles = StyleSheet.create({
   postStackItem: {
     width: 300,
     marginRight: space.md,
+    alignItems: 'stretch',
+  },
+  postStackCard: {
+    height: '100%',
   },
   latestPostsHeader: {
     flexDirection: 'row',
@@ -220,5 +215,9 @@ const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
     marginTop: space.lg,
+  },
+  stateCard: {
+    gap: space.xs,
+    alignItems: 'center',
   },
 });
