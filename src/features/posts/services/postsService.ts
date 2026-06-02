@@ -13,11 +13,11 @@ export type PostsResponse = {
 type ProfileLookup = {
   profile_id: string | null;
   community_id: string | null;
+  membership_role: string | null;
 };
 
 type PostAuthor = {
   name: string | null;
-  role: string | null;
 };
 
 function formatTimestamp(iso: string | null): string {
@@ -45,7 +45,7 @@ async function getCurrentProfile(
       .maybeSingle(),
     supabase
       .from('community_memberships')
-      .select('community_id')
+      .select('community_id, role')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -65,6 +65,7 @@ async function getCurrentProfile(
   return {
     profile_id: profileResult.data?.id ?? null,
     community_id: membershipResult.data?.community_id ?? null,
+    membership_role: membershipResult.data?.role ?? null,
   };
 }
 
@@ -99,8 +100,7 @@ export async function getPosts(
       content_type,
       created_at,
       profile:profiles!posts_profile_id_fkey (
-        name,
-        role
+        name
       )
     `,
     )
@@ -133,7 +133,7 @@ export async function getPosts(
       tag: post.content_type ?? '',
       timestamp: formatTimestamp(post.created_at),
       userFullName: profile?.name ?? 'Ukendt bruger',
-      badge: profile?.role ?? 'Ukendt',
+      badge: 'Medlem',
     };
   });
 
@@ -184,8 +184,7 @@ export async function createPost(data: {
       content_type,
       created_at,
       profile:profiles!posts_profile_id_fkey (
-        name,
-        role
+        name
       )
     `,
     )
@@ -203,6 +202,6 @@ export async function createPost(data: {
     tag: post.content_type ?? '',
     timestamp: formatTimestamp(post.created_at),
     userFullName: p?.name ?? 'Ukendt bruger',
-    badge: p?.role ?? 'Ukendt',
+    badge: profile.membership_role ?? 'Medlem',
   };
 }
