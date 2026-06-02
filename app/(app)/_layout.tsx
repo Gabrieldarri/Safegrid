@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
-import { colors } from '@/themes/colors';
 import HeaderHome from '@/components/HeaderHome';
+import { colors } from '@/themes/colors';
 
 export default function AppLayout() {
   return (
@@ -50,6 +50,12 @@ export default function AppLayout() {
       />
       <Stack.Screen
         name="guides"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="profile"
         options={{
           headerShown: false,
         }}

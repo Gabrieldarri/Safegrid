@@ -33,7 +33,7 @@ export function OfflineSignOutDialog({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.title}>Sign out while offline?</Text>
+          <Text style={styles.title}>Sign out?</Text>
           <Text style={styles.message}>
             If you sign out now, offline login on this device will be removed.
             You will need an internet connection to log in again.
