@@ -12,8 +12,9 @@ function getStatusBadge(mode: ReturnType<typeof useAuth>['connectionMode']) {
     return {
       label: 'Online',
       iconName: 'wifi' as const,
-      backgroundColor: colors.emerald.background,
-      textColor: colors.emerald.foreground,
+      containerStyle: styles.statusOnline,
+      textStyle: styles.statusTextOnline,
+      iconColor: colors.emerald.foreground,
     };
   }
 
@@ -21,16 +22,18 @@ function getStatusBadge(mode: ReturnType<typeof useAuth>['connectionMode']) {
     return {
       label: 'Offline',
       iconName: 'wifi-off' as const,
-      backgroundColor: colors.orange.background,
-      textColor: colors.orange.foreground,
+      containerStyle: styles.statusOffline,
+      textStyle: styles.statusTextOffline,
+      iconColor: colors.orange.foreground,
     };
   }
 
   return {
     label: 'Checking...',
     iconName: 'wifi-tethering-error' as const,
-    backgroundColor: colors.foreground,
-    textColor: colors.textMuted,
+    containerStyle: styles.statusChecking,
+    textStyle: styles.statusTextChecking,
+    iconColor: colors.textMuted,
   };
 }
 
@@ -39,16 +42,9 @@ const ConnectionStatus = () => {
   const badge = getStatusBadge(connectionMode);
 
   return (
-    <View
-      style={[
-        styles.statusContainer,
-        {
-          backgroundColor: badge.backgroundColor,
-        },
-      ]}
-    >
-      <MaterialIcons name={badge.iconName} size={20} color={badge.textColor} />
-      <Text style={[styles.statusText, { color: badge.textColor }]}>
+    <View style={[styles.statusContainer, badge.containerStyle]}>
+      <MaterialIcons name={badge.iconName} size={20} color={badge.iconColor} />
+      <Text style={[styles.statusText, badge.textStyle]}>
         {badge.label}
       </Text>
     </View>
@@ -67,7 +63,7 @@ export default function HeaderRight() {
         accessibilityRole="button"
         accessibilityLabel="Open profile"
         accessibilityHint="Navigates to your profile page"
-        onPress={() => router.push('/(app)/profile')}
+        onPress={() => router.push('/profile')}
         disabled={isOnProfile}
       >
         <MaterialIcons name="person" size={18} color={colors.text} />
@@ -90,10 +86,28 @@ const styles = StyleSheet.create({
     paddingVertical: space.xs,
     borderRadius: radius.full,
   },
+  statusOnline: {
+    backgroundColor: colors.emerald.background,
+  },
+  statusOffline: {
+    backgroundColor: colors.orange.background,
+  },
+  statusChecking: {
+    backgroundColor: colors.foreground,
+  },
   statusText: {
     fontFamily: text.family.medium,
     fontSize: text.size.sm,
     lineHeight: text.lineHeight.sm,
+  },
+  statusTextOnline: {
+    color: colors.emerald.foreground,
+  },
+  statusTextOffline: {
+    color: colors.orange.foreground,
+  },
+  statusTextChecking: {
+    color: colors.textMuted,
   },
   profileButton: {
     height: 34,
