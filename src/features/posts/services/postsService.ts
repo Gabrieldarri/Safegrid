@@ -84,6 +84,64 @@ function getPostTagLabel(contentType: string | null): string {
 
 const ALL_TAGS = ['Alle', ...postTags] as const;
 
+const POST_ROW_SELECT = `
+  id,
+  profile_id,
+  content,
+  content_type,
+  created_at,
+  profile:profiles!posts_profile_id_fkey (
+    name,
+    is_anonymous
+  )
+`;
+
+type PostRow = {
+  id: string;
+  profile_id: string | null;
+  content: string;
+  content_type: string | null;
+  created_at: string | null;
+  profile: PostAuthor | PostAuthor[] | null;
+};
+
+function mapPostRow(
+  post: PostRow,
+  currentProfileId: string | null,
+  ownProfileIds?: string[],
+): Post {
+  const author = getAuthor(post.profile);
+  const tagLabel = getPostTagLabel(post.content_type);
+  const isOwnPost = ownProfileIds
+    ? ownProfileIds.includes(post.profile_id ?? '')
+    : currentProfileId === post.profile_id;
+  return {
+    id: String(post.id),
+    profileId: post.profile_id ? String(post.profile_id) : null,
+    isOwnPost,
+    content: post.content,
+    tag: tagLabel,
+    timestamp: formatTimestamp(post.created_at),
+    userFullName: author?.is_anonymous
+      ? 'Anonym'
+      : (author?.name ?? 'Ukendt bruger'),
+    badge: tagLabel,
+  };
+}
+
+async function getOwnProfileIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('user_id', userId);
+
+  if (error) {
+    throw new Error(`Kunne ikke hente profil: ${error.message}`);
+  }
+
+  return (data ?? []).map((p) => p.id).filter(Boolean);
+}
+
 export async function getPosts(
   filter?: PostsFilter,
   amount?: number,
@@ -103,19 +161,7 @@ export async function getPosts(
 
   let query = supabase
     .from('posts')
-    .select(
-      `
-      id,
-      profile_id,
-      content,
-      content_type,
-      created_at,
-      profile:profiles!posts_profile_id_fkey (
-        name,
-        is_anonymous
-      )
-    `,
-    )
+    .select(POST_ROW_SELECT)
     .eq('community_id', profile.community_id)
     .order('created_at', { ascending: false });
 
@@ -137,22 +183,9 @@ export async function getPosts(
     return { posts: [], tags: [...ALL_TAGS] };
   }
 
-  const posts: Post[] = postsData.map((post) => {
-    const author = getAuthor(post.profile);
-    const tagLabel = getPostTagLabel(post.content_type);
-    return {
-      id: String(post.id),
-      profileId: post.profile_id ? String(post.profile_id) : null,
-      isOwnPost: profile?.profile_id === post.profile_id,
-      content: post.content,
-      tag: tagLabel,
-      timestamp: formatTimestamp(post.created_at),
-      userFullName: author?.is_anonymous
-        ? 'Anonym'
-        : (author?.name ?? 'Ukendt bruger'),
-      badge: tagLabel,
-    };
-  });
+  const posts: Post[] = postsData.map((post) =>
+    mapPostRow(post as PostRow, profile.profile_id),
+  );
 
   return {
     posts,
@@ -190,38 +223,93 @@ export async function createPost(data: {
       profile_id: profile.profile_id,
       community_id: profile.community_id,
     })
-    .select(
-      `
-      id,
-      profile_id,
-      content,
-      content_type,
-      created_at,
-      profile:profiles!posts_profile_id_fkey (
-        name,
-        is_anonymous
-      )
-    `,
-    )
+    .select(POST_ROW_SELECT)
     .single();
 
   if (error || !post) {
     throw new Error(error?.message ?? 'Kunne ikke oprette opslaget');
   }
 
-  const p = getAuthor(post.profile);
-  const tagLabel = getPostTagLabel(post.content_type);
+  return mapPostRow(post as PostRow, profile.profile_id);
+}
 
-  return {
-    id: String(post.id),
-    profileId: post.profile_id ? String(post.profile_id) : null,
-    isOwnPost: true,
-    content: post.content,
-    tag: tagLabel,
-    timestamp: formatTimestamp(post.created_at),
-    userFullName: p?.is_anonymous ? 'Anonym' : (p?.name ?? 'Ukendt bruger'),
-    badge: tagLabel,
-  };
+export async function getPostById(postId: string): Promise<Post> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.user) {
+    throw new Error('Du skal være logget ind for at hente opslag');
+  }
+
+  const profile = await getCurrentProfile(session.user.id);
+
+  if (!profile?.community_id) {
+    throw new Error('Kunne ikke finde dit lokalområde');
+  }
+
+  const { data: post, error } = await supabase
+    .from('posts')
+    .select(POST_ROW_SELECT)
+    .eq('id', postId)
+    .eq('community_id', profile.community_id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Kunne ikke hente opslag: ${error.message}`);
+  }
+
+  if (!post) {
+    throw new Error('Opslaget blev ikke fundet');
+  }
+
+  const mapped = mapPostRow(post as PostRow, profile.profile_id);
+
+  if (!mapped.isOwnPost) {
+    throw new Error('Du kan kun redigere dine egne opslag');
+  }
+
+  return mapped;
+}
+
+export async function updatePost(
+  postId: string,
+  data: { content: string; content_type: string },
+): Promise<Post> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.user) {
+    throw new Error('Du skal være logget ind for at opdatere opslag');
+  }
+
+  const ownProfileIds = await getOwnProfileIds(session.user.id);
+
+  if (ownProfileIds.length === 0) {
+    throw new Error('Kunne ikke finde din profil');
+  }
+
+  const { data: post, error } = await supabase
+    .from('posts')
+    .update({
+      content: data.content,
+      content_type: data.content_type,
+    })
+    .eq('id', postId)
+    .in('profile_id', ownProfileIds)
+    .select(POST_ROW_SELECT)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Kunne ikke opdatere opslag: ${error.message}`);
+  }
+
+  if (!post) {
+    throw new Error('Du kan kun redigere dine egne opslag');
+  }
+
+  return mapPostRow(post as PostRow, null, ownProfileIds);
 }
 
 export async function deletePost(postId: string) {
@@ -233,18 +321,16 @@ export async function deletePost(postId: string) {
     return { error: new Error('Du skal være logget ind for at slette opslag') };
   }
 
-  const { data: profilesData, error: profilesError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('user_id', session.user.id);
+  let ownProfileIds: string[];
 
-  if (profilesError) {
+  try {
+    ownProfileIds = await getOwnProfileIds(session.user.id);
+  } catch (err) {
     return {
-      error: new Error(`Kunne ikke slette opslag: ${profilesError.message}`),
+      error:
+        err instanceof Error ? err : new Error('Kunne ikke slette opslaget'),
     };
   }
-
-  const ownProfileIds = (profilesData ?? []).map((p) => p.id).filter(Boolean);
 
   if (ownProfileIds.length === 0) {
     return { error: new Error('Kunne ikke slette opslaget') };
