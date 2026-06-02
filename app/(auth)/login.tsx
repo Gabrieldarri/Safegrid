@@ -50,7 +50,7 @@ export default function LoginScreen() {
       }
     } catch (error) {
       setGeneralError(
-        error instanceof Error ? error.message : 'Log in failed.',
+        error instanceof Error ? error.message : 'Login mislykkedes.',
       );
       hapticError();
     } finally {
@@ -61,7 +61,7 @@ export default function LoginScreen() {
   return (
     <AuthFormLayout
       title="Log in"
-      subtitle="Welcome back to SafeGrid"
+      subtitle="Velkommen tilbage toil SafeGrid"
       action={
         <Button
           title="Log in"
