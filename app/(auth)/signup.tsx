@@ -48,11 +48,11 @@ export default function SignupScreen() {
 
   return (
     <AuthFormLayout
-      title="Create account"
-      subtitle="Sign up to get started with SafeGrid"
+      title="Opret konto"
+      subtitle="Opret en konto for at komme i gang med SafeGrid"
       action={
         <Button
-          title="Sign up"
+          title="Opret konto"
           onPress={handleSubmit}
           loading={loading}
           size="big"

@@ -19,10 +19,10 @@ import {
 } from '@/features/auth/state/auth$';
 
 const OFFLINE_NO_PROFILE_ERROR =
-  'You cannot log in offline on this device. Log in online at least once.';
-const OFFLINE_INVALID_CREDENTIALS_ERROR = 'Invalid login credentials.';
+  'Du kan ikke logge ind offline på denne enhed. Log ind online mindst én gang.';
+const OFFLINE_INVALID_CREDENTIALS_ERROR = 'Ugyldige loginoplysninger.';
 const OFFLINE_NO_SESSION_ERROR =
-  'Log in online at least once to activate offline login.';
+  'Log ind online mindst én gang for at aktivere offline-login.';
 
 type AuthUnsubscribe = () => void;
 type Session = NonNullable<
