@@ -33,10 +33,10 @@ export function OfflineSignOutDialog({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.title}>Sign out?</Text>
+          <Text style={styles.title}>Log ud?</Text>
           <Text style={styles.message}>
-            If you sign out now, offline login on this device will be removed.
-            You will need an internet connection to log in again.
+            Hvis du logger ud nu, fjernes offline-login på denne enhed.
+            Du skal bruge internetforbindelse for at logge ind igen.
           </Text>
 
           <View style={styles.actions}>
@@ -49,7 +49,7 @@ export function OfflineSignOutDialog({
               onPress={onCancel}
               disabled={loading}
             >
-              <Text style={styles.cancelButtonText}>No</Text>
+              <Text style={styles.cancelButtonText}>Nej</Text>
             </Pressable>
 
             <Pressable
@@ -65,7 +65,7 @@ export function OfflineSignOutDialog({
               {loading ? (
                 <ActivityIndicator color={colors.text} size="small" />
               ) : (
-                <Text style={styles.confirmButtonText}>Yes</Text>
+                <Text style={styles.confirmButtonText}>Ja</Text>
               )}
             </Pressable>
           </View>
