@@ -66,7 +66,11 @@ export default function ContactCard({ contact, onDelete }: Props) {
         ) : null}
         {contact.phone ? (
           <Pressable
-            onPress={() => Linking.openURL(`tel:${contact.phone}`)}
+            onPress={() =>
+              void Linking.openURL(`tel:${contact.phone}`).catch(() =>
+                Alert.alert('Fejl', 'Kunne ikke starte opkaldet.')
+              )
+            }
             style={styles.row}
           >
             <MaterialIcons name="phone" size={14} color={colors.textMuted} />

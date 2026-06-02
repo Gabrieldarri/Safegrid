@@ -16,7 +16,7 @@ export default function ContactAddScreen() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
 
-  const isValid = name.trim() && role.trim() && phone.trim();
+  const isValid = Boolean(name.trim() && role.trim() && phone.trim());
 
   function handleSave() {
     if (!isValid) return;

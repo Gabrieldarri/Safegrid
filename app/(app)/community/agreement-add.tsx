@@ -14,7 +14,7 @@ export default function AgreementAddScreen() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
 
-  const isValid = title.trim() && content.trim();
+  const isValid = Boolean(title.trim() && content.trim());
 
   function handleSave() {
     if (!isValid) return;

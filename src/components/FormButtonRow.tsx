@@ -19,7 +19,7 @@ export default function FormButtonRow({ onCancel, onConfirm, confirmLabel, disab
       <View style={styles.spacer} />
       <View style={styles.flex}>
         <Button
-          title={loading ? `${confirmLabel}...` : confirmLabel}
+          title={confirmLabel}
           onPress={onConfirm}
           disabled={disabled}
           loading={loading}
