@@ -14,24 +14,25 @@ export function useAgreements() {
   const [agreements, setAgreements] = useState<Agreement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const stored = JSON.parse(raw) as StoredData;
-          setAgreements(stored.agreements);
-        } else {
-          setAgreements(mockAgreements);
-          await AsyncStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({ agreements: mockAgreements })
-          );
-        }
-      } finally {
-        setIsLoading(false);
+  async function load() {
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const stored = JSON.parse(raw) as StoredData;
+        setAgreements(stored.agreements);
+      } else {
+        setAgreements(mockAgreements);
+        await AsyncStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ agreements: mockAgreements })
+        );
       }
+    } finally {
+      setIsLoading(false);
     }
+  }
+
+  useEffect(() => {
     load();
   }, []);
 
@@ -42,5 +43,5 @@ export function useAgreements() {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ agreements: updated }));
   }
 
-  return { agreements, addAgreement, isLoading };
+  return { agreements, addAgreement, isLoading, refresh: load };
 }

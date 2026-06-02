@@ -24,6 +24,39 @@ export default function AppLayout() {
           header: () => <HeaderGeneral Title="Lokalt Beredskab" />,
         }}
       />
+      <Stack.Screen
+        name="contact-add"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.9],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <Stack.Screen
+        name="agreement-add"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <Stack.Screen
+        name="agreement-view"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.6, 0.9],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
     </Stack>
   );
 }

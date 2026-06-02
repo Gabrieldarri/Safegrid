@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -9,22 +10,21 @@ import { space } from '@/themes/space';
 import { useContacts } from '@/features/community/hooks/useContacts';
 import { useAgreements } from '@/features/community/hooks/useAgreements';
 import ContactCard from '@/features/community/components/ContactCard';
-import AddContactModal from '@/features/community/components/AddContactModal';
 import AgreementItem from '@/features/community/components/AgreementItem';
-import AgreementModal from '@/features/community/components/AgreementModal';
-import AddAgreementModal from '@/features/community/components/AddAgreementModal';
-import type { Agreement } from '@/features/community/types';
 
 const MAX_VISIBLE_CONTACTS = 5;
 
 export default function CommunityScreen() {
-  const { contacts, addContact, lastUpdated, isLoading: contactsLoading } = useContacts();
-  const { agreements, addAgreement, isLoading: agreementsLoading } = useAgreements();
-
-  const [addContactVisible, setAddContactVisible] = useState(false);
-  const [addAgreementVisible, setAddAgreementVisible] = useState(false);
+  const { contacts, lastUpdated, isLoading: contactsLoading, refresh: refreshContacts } = useContacts();
+  const { agreements, isLoading: agreementsLoading, refresh: refreshAgreements } = useAgreements();
   const [showAllContacts, setShowAllContacts] = useState(false);
-  const [selectedAgreement, setSelectedAgreement] = useState<Agreement | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshContacts();
+      refreshAgreements();
+    }, [])
+  );
 
   const visibleContacts = showAllContacts
     ? contacts
@@ -49,7 +49,7 @@ export default function CommunityScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="heading">Kontakt personer</AppText>
-            <Pressable onPress={() => setAddContactVisible(true)} style={styles.addButton}>
+            <Pressable onPress={() => router.push('/community/contact-add')} style={styles.addButton}>
               <MaterialIcons name="add" size={16} color={colors.emerald.foreground} />
               <AppText variant="secondary" style={styles.addButtonText}>
                 Tilføj person
@@ -83,7 +83,7 @@ export default function CommunityScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="heading">Aftaler</AppText>
-            <Pressable onPress={() => setAddAgreementVisible(true)} style={styles.addButton}>
+            <Pressable onPress={() => router.push('/community/agreement-add')} style={styles.addButton}>
               <MaterialIcons name="add" size={16} color={colors.emerald.foreground} />
               <AppText variant="secondary" style={styles.addButtonText}>
                 Tilføj aftale
@@ -95,7 +95,10 @@ export default function CommunityScreen() {
               <AgreementItem
                 key={agreement.id}
                 agreement={agreement}
-                onPress={() => setSelectedAgreement(agreement)}
+                onPress={() => router.push({
+                  pathname: '/community/agreement-view',
+                  params: { title: agreement.title, description: agreement.description, body: agreement.body },
+                })}
               />
             ))}
           </View>
@@ -106,20 +109,6 @@ export default function CommunityScreen() {
         </View>
       </ScrollView>
 
-      <AddContactModal
-        visible={addContactVisible}
-        onClose={() => setAddContactVisible(false)}
-        onAdd={addContact}
-      />
-      <AddAgreementModal
-        visible={addAgreementVisible}
-        onClose={() => setAddAgreementVisible(false)}
-        onAdd={addAgreement}
-      />
-      <AgreementModal
-        agreement={selectedAgreement}
-        onClose={() => setSelectedAgreement(null)}
-      />
     </View>
   );
 }
