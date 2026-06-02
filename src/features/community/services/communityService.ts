@@ -119,3 +119,13 @@ export async function createAgreement(data: NewAgreement): Promise<Agreement> {
     content: agreement.content,
   };
 }
+
+export async function deleteContact(id: string): Promise<void> {
+  const { error } = await supabase.from('contacts').delete().eq('id', id);
+  if (error) throw new Error(`Kunne ikke slette kontakt: ${error.message}`);
+}
+
+export async function deleteAgreement(id: string): Promise<void> {
+  const { error } = await supabase.from('protocols').delete().eq('id', id);
+  if (error) throw new Error(`Kunne ikke slette aftale: ${error.message}`);
+}

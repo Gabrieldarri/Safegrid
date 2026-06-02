@@ -9,6 +9,8 @@ import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
 import { useContacts } from '@/features/community/hooks/useContacts';
 import { useAgreements } from '@/features/community/hooks/useAgreements';
+import { useDeleteContact } from '@/features/community/hooks/useDeleteContact';
+import { useDeleteAgreement } from '@/features/community/hooks/useDeleteAgreement';
 import ContactCard from '@/features/community/components/ContactCard';
 import AgreementItem from '@/features/community/components/AgreementItem';
 
@@ -17,6 +19,8 @@ const MAX_VISIBLE_CONTACTS = 5;
 export default function CommunityScreen() {
   const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
   const { agreements, isLoading: agreementsLoading } = useAgreements();
+  const deleteContact = useDeleteContact();
+  const deleteAgreement = useDeleteAgreement();
   const [showAllContacts, setShowAllContacts] = useState(false);
 
   const visibleContacts = showAllContacts
@@ -52,7 +56,11 @@ export default function CommunityScreen() {
 
           <View style={styles.list}>
             {visibleContacts.map((contact) => (
-              <ContactCard key={contact.id} contact={contact} />
+              <ContactCard
+                key={contact.id}
+                contact={contact}
+                onDelete={() => deleteContact.mutate(contact.id)}
+              />
             ))}
           </View>
 
@@ -94,6 +102,7 @@ export default function CommunityScreen() {
                     params: { title: agreement.title, content: agreement.content },
                   })
                 }
+                onDelete={() => deleteAgreement.mutate(agreement.id)}
               />
             ))}
           </View>
