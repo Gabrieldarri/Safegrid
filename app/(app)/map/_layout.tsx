@@ -34,6 +34,16 @@ export default function AppLayout() {
           sheetGrabberVisible: true,
         }}
       />
+      <Stack.Screen
+        name="map-edit"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+        }}
+      />
     </Stack>
   );
 }

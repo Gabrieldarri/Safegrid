@@ -8,11 +8,11 @@ import {
 import MapView from 'react-native-maps';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
+import SwipeableLocationRow from '@/features/map/components/SwipeableLocationRow';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { radius } from '@/themes/radius';
 import AppText from '@/components/AppText';
-import MapListItem from '@/features/map/components/MapListItem';
 import MapMarker from '@/features/map/components/MapMarker';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocations } from '@/features/map/hooks/useLocations';
@@ -53,9 +53,10 @@ function centerRegionFromCoordinates(
 }
 
 export default function MapScreen() {
-  const { locations } = useLocations();
+  const { locations, handleDeleteLocation, isDeletingLocation, deletingLocationId } = useLocations();
   const mapRef = useRef<MapView>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
 
   useEffect(() => {
     const coords = locations
@@ -135,15 +136,20 @@ export default function MapScreen() {
             const colorDef =
               locationColors.find((c) => c.key === item.color) ?? locationColors[0];
             return (
-              <MapListItem
-                id={item.id}
-                title={item.title}
-                subtitle={item.content ?? ''}
-                iconName={item.icon as LocationIconName}
+              <SwipeableLocationRow
+                location={item}
                 iconForeground={colorDef.foreground}
                 iconBackground={colorDef.background}
                 isSelected={selectedId === item.id}
-                onPress={handleSelect}
+                isDeleting={isDeletingLocation && deletingLocationId === item.id}
+                isOpen={openRowId === item.id}
+                onSelect={handleSelect}
+                onEdit={(id) =>
+                  router.push({ pathname: '/(app)/map/map-edit', params: { locationId: id } })
+                }
+                onDelete={handleDeleteLocation}
+                onRequestOpen={(id) => setOpenRowId(id)}
+                onRequestClose={() => setOpenRowId(null)}
               />
             );
           }}
