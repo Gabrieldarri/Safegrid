@@ -1,4 +1,5 @@
 import {
+  Alert,
   View,
   StyleSheet,
   FlatList,
@@ -147,7 +148,20 @@ export default function MapScreen() {
                 onEdit={(id) =>
                   router.push({ pathname: '/(app)/map/map-edit', params: { locationId: id } })
                 }
-                onDelete={handleDeleteLocation}
+                onDelete={(id) =>
+                  Alert.alert(
+                    'Slet placering',
+                    'Er du sikker på, at du vil slette denne placering? Dette kan ikke fortrydes.',
+                    [
+                      { text: 'Annuller', style: 'cancel' },
+                      {
+                        text: 'Slet',
+                        style: 'destructive',
+                        onPress: () => handleDeleteLocation(id),
+                      },
+                    ],
+                  )
+                }
                 onRequestOpen={(id) => setOpenRowId(id)}
                 onRequestClose={() => setOpenRowId(null)}
               />
