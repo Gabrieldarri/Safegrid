@@ -7,14 +7,22 @@ export function getRadioFrequencyId(
   return `${item.frequency}|${item.station}`;
 }
 
+export function resolvePrimaryRadioId(
+  frequencies: RadioFrequency[],
+  primaryId: string,
+): string {
+  if (frequencies.some((f) => getRadioFrequencyId(f) === primaryId)) {
+    return primaryId;
+  }
+
+  return DEFAULT_PRIMARY_RADIO_FREQUENCY_ID;
+}
+
 export function orderRadioFrequenciesWithPrimary(
   frequencies: RadioFrequency[],
   primaryId: string,
 ): RadioFrequency[] {
-  const resolvedPrimaryId =
-    frequencies.some((f) => getRadioFrequencyId(f) === primaryId)
-      ? primaryId
-      : DEFAULT_PRIMARY_RADIO_FREQUENCY_ID;
+  const resolvedPrimaryId = resolvePrimaryRadioId(frequencies, primaryId);
 
   const withPrimaryFlag = frequencies.map((item) => ({
     ...item,

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -15,18 +15,14 @@ export default function LatestNewsSection({ news }: LatestNewsSectionProps) {
     <View style={styles.section}>
       <View style={styles.header}>
         <AppText variant="heading">Seneste nyt</AppText>
-        <Pressable
-          style={styles.seeAll}
-          accessibilityRole="button"
-          accessibilityLabel="Se alle nyheder"
-        >
+        <View style={styles.seeAll}>
           <AppText variant="secondary">Se tidligere</AppText>
           <MaterialIcons
             name="chevron-right"
             size={16}
             color={colors.textMuted}
           />
-        </Pressable>
+        </View>
       </View>
       <LatestNewsCard news={news} />
     </View>

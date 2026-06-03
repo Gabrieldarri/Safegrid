@@ -12,6 +12,7 @@ import type { RadioFrequency } from '../types/radioFrequency';
 import {
   getRadioFrequencyId,
   orderRadioFrequenciesWithPrimary,
+  resolvePrimaryRadioId,
 } from '../utils/radioFrequency';
 
 export function useNationalInfo() {
@@ -53,6 +54,24 @@ export function useNationalInfo() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!data?.radioFrequencies.length) {
+      return;
+    }
+
+    const resolvedId = resolvePrimaryRadioId(
+      data.radioFrequencies,
+      primaryRadioId,
+    );
+
+    if (resolvedId === primaryRadioId) {
+      return;
+    }
+
+    setPrimaryRadioId(resolvedId);
+    void setStoredPrimaryRadioFrequencyId(resolvedId);
+  }, [data?.radioFrequencies, primaryRadioId]);
 
   const radioFrequencies = useMemo(() => {
     if (!data?.radioFrequencies.length) {
