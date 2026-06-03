@@ -8,8 +8,13 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 
 export default function NationalInfoScreen() {
-  const { latestNews, emergencyNumbers, radioFrequencies, isLoading } =
-    useNationalInfo();
+  const {
+    latestNews,
+    emergencyNumbers,
+    radioFrequencies,
+    selectPrimaryRadioFrequency,
+    isLoading,
+  } = useNationalInfo();
 
   return (
     <View style={styles.container}>
@@ -25,7 +30,10 @@ export default function NationalInfoScreen() {
         >
           <LatestNewsSection news={latestNews} />
           <EmergencyNumbersSection numbers={emergencyNumbers} />
-          <RadioFrequenciesSection frequencies={radioFrequencies} />
+          <RadioFrequenciesSection
+            frequencies={radioFrequencies}
+            onSelectPrimary={selectPrimaryRadioFrequency}
+          />
         </ScrollView>
       )}
     </View>

@@ -34,7 +34,6 @@ const MOCK_NATIONAL_INFO: NationalInfo = {
       frequency: 'FM 93.0',
       station: 'DR P1',
       description: 'Nationale nyheder & info',
-      isPrimary: true,
     },
     {
       frequency: 'FM 98.5',

@@ -7,10 +7,12 @@ import RadioFrequencyRow from './RadioFrequencyRow';
 
 type RadioFrequenciesSectionProps = {
   frequencies: RadioFrequency[];
+  onSelectPrimary: (item: RadioFrequency) => void;
 };
 
 export default function RadioFrequenciesSection({
   frequencies,
+  onSelectPrimary,
 }: RadioFrequenciesSectionProps) {
   return (
     <View style={styles.section}>
@@ -21,6 +23,7 @@ export default function RadioFrequenciesSection({
             key={`${item.frequency}-${item.station}`}
             item={item}
             showDivider={index > 0}
+            onPress={() => onSelectPrimary(item)}
           />
         ))}
       </Card>

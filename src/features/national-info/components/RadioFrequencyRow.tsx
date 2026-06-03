@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
@@ -9,16 +9,33 @@ import RadioPrimaryBadge from './RadioPrimaryBadge';
 type RadioFrequencyRowProps = {
   item: RadioFrequency;
   showDivider?: boolean;
+  onPress: () => void;
 };
 
 export default function RadioFrequencyRow({
   item,
   showDivider = false,
+  onPress,
 }: RadioFrequencyRowProps) {
   const isPrimary = !!item.isPrimary;
 
   return (
-    <View style={[styles.row, showDivider && styles.rowDivider]}>
+    <Pressable
+      onPress={onPress}
+      disabled={isPrimary}
+      style={({ pressed }) => [
+        styles.row,
+        showDivider && styles.rowDivider,
+        pressed && !isPrimary && styles.rowPressed,
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={
+        isPrimary
+          ? `${item.frequency} ${item.station}, primær frekvens`
+          : `Vælg ${item.frequency} ${item.station} som primær frekvens`
+      }
+      accessibilityState={{ disabled: isPrimary }}
+    >
       <RadioFrequencyIcon isPrimary={isPrimary} />
       <View style={styles.content}>
         <View style={styles.titleRow}>
@@ -32,7 +49,7 @@ export default function RadioFrequencyRow({
         </View>
         <AppText variant="secondary">{item.description}</AppText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -43,6 +60,9 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.lg,
     paddingHorizontal: space.lg,
+  },
+  rowPressed: {
+    backgroundColor: colors.foregroundActive,
   },
   rowDivider: {
     borderTopWidth: 1,
