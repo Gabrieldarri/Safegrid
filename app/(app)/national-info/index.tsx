@@ -35,21 +35,12 @@ export default function NationalInfoScreen() {
             onRetry={reload}
           />
         </View>
-      ) : !latestNews ? (
-        <View style={styles.centered}>
-          <NationalInfoStateCard
-            style={styles.stateCard}
-            title="Ingen data"
-            message="Der er ingen landsinfo at vise lige nu."
-            onRetry={reload}
-          />
-        </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <LatestNewsSection news={latestNews} />
+          {latestNews ? <LatestNewsSection news={latestNews} /> : null}
           <EmergencyNumbersSection numbers={emergencyNumbers} />
           <RadioFrequenciesSection
             frequencies={radioFrequencies}

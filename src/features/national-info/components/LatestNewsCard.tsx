@@ -57,7 +57,7 @@ export default function LatestNewsCard({ news }: LatestNewsCardProps) {
         <View style={styles.headlineRow}>
           <View style={[styles.dot, { backgroundColor: accentColor }]} />
           <AppText
-            variant="body"
+            variant="heading"
             style={[styles.headline, { color: accentColor }]}
           >
             {news.headline.toUpperCase()}
@@ -131,7 +131,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11,
     lineHeight: 17,
-    fontWeight: '600',
     letterSpacing: 0.57,
     textTransform: 'uppercase',
   },

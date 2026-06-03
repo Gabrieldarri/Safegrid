@@ -43,12 +43,10 @@ export default function SeverityIndicator({
               ]}
             />
             <AppText
-              variant="secondary"
+              variant={isActive ? 'heading' : 'secondary'}
               style={[
                 styles.label,
-                isActive
-                  ? { color: barColor, fontWeight: '600' }
-                  : styles.labelInactive,
+                isActive ? { color: barColor } : styles.labelInactive,
               ]}
             >
               {SEVERITY_LABELS[level]}

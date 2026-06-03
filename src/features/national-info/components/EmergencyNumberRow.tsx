@@ -1,4 +1,4 @@
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -25,8 +25,27 @@ const VARIANT_THEME: Record<
 export default function EmergencyNumberRow({ item }: EmergencyNumberRowProps) {
   const theme = VARIANT_THEME[item.variant];
 
-  const handlePress = () => {
-    void Linking.openURL(`tel:${item.number}`);
+  const handlePress = async () => {
+    const url = `tel:${item.number}`;
+
+    try {
+      const canOpen = await Linking.canOpenURL(url);
+      if (!canOpen) {
+        Alert.alert(
+          'Kan ikke ringe',
+          `Denne enhed kan ikke starte et opkald til ${item.number}.`,
+        );
+        return;
+      }
+
+      await Linking.openURL(url);
+    } catch (err) {
+      console.error('[national-info] Failed to open phone URL:', err);
+      Alert.alert(
+        'Kan ikke ringe',
+        `Kunne ikke starte opkald til ${item.number}. Prøv igen.`,
+      );
+    }
   };
 
   return (
@@ -40,7 +59,9 @@ export default function EmergencyNumberRow({ item }: EmergencyNumberRowProps) {
       ]}
     >
       <Pressable
-        onPress={handlePress}
+        onPress={() => {
+          void handlePress();
+        }}
         style={styles.row}
         accessibilityRole="button"
         accessibilityLabel={`Ring ${item.number}, ${item.title}`}
