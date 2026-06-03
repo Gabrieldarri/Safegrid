@@ -17,7 +17,10 @@ import AppText from '@/components/AppText';
 import MapMarker from '@/features/map/components/MapMarker';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocations } from '@/features/map/hooks/useLocations';
-import { locationColors, type LocationIconName } from '@/features/map/constants';
+import {
+  locationColors,
+  type LocationIconName,
+} from '@/features/map/constants';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const OVERLAY_HEIGHT = SCREEN_HEIGHT * 0.4;
@@ -54,7 +57,12 @@ function centerRegionFromCoordinates(
 }
 
 export default function MapScreen() {
-  const { locations, handleDeleteLocation, isDeletingLocation, deletingLocationId } = useLocations();
+  const {
+    locations,
+    handleDeleteLocation,
+    isDeletingLocation,
+    deletingLocationId,
+  } = useLocations();
   const mapRef = useRef<MapView>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openRowId, setOpenRowId] = useState<string | null>(null);
@@ -75,8 +83,14 @@ export default function MapScreen() {
     const location = locations.find((l) => l.id === id);
     const coordinate = parseCoordinates(location?.coordinates ?? null);
     if (coordinate) {
+      const latitudeDelta = 0.005;
       mapRef.current?.animateToRegion(
-        { ...coordinate, latitudeDelta: 0.005, longitudeDelta: 0.005 },
+        {
+          latitude: coordinate.latitude - latitudeDelta * 0.2,
+          longitude: coordinate.longitude,
+          latitudeDelta,
+          longitudeDelta: 0.005,
+        },
         500,
       );
     }
@@ -98,7 +112,8 @@ export default function MapScreen() {
           const coordinate = parseCoordinates(location.coordinates);
           if (!coordinate) return null;
           const colorDef =
-            locationColors.find((c) => c.key === location.color) ?? locationColors[0];
+            locationColors.find((c) => c.key === location.color) ??
+            locationColors[0];
           return (
             <MapMarker
               key={location.id}
@@ -135,18 +150,24 @@ export default function MapScreen() {
           }
           renderItem={({ item }) => {
             const colorDef =
-              locationColors.find((c) => c.key === item.color) ?? locationColors[0];
+              locationColors.find((c) => c.key === item.color) ??
+              locationColors[0];
             return (
               <SwipeableLocationRow
                 location={item}
                 iconForeground={colorDef.foreground}
                 iconBackground={colorDef.background}
                 isSelected={selectedId === item.id}
-                isDeleting={isDeletingLocation && deletingLocationId === item.id}
+                isDeleting={
+                  isDeletingLocation && deletingLocationId === item.id
+                }
                 isOpen={openRowId === item.id}
                 onSelect={handleSelect}
                 onEdit={(id) =>
-                  router.push({ pathname: '/(app)/map/map-edit', params: { locationId: id } })
+                  router.push({
+                    pathname: '/(app)/map/map-edit',
+                    params: { locationId: id },
+                  })
                 }
                 onDelete={(id) =>
                   Alert.alert(
