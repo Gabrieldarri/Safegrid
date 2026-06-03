@@ -3,7 +3,7 @@ import type { NationalInfo } from '../types/nationalInfo';
 // TODO: Replace with API fetch when national alert endpoint is available.
 const MOCK_NATIONAL_INFO: NationalInfo = {
   latestNews: {
-    headline: 'Dette er en kort overskrift',
+    headline: 'Kæmpe undtagelsestilstand',
     timestamp: '2 t. siden',
     summary:
       'Alvorlig krisesituation. Strømudfald og begrænsede vandforsyninger.',
