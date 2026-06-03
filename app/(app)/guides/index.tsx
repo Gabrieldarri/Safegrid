@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import AppText from '@/components/AppText';
 import SearchBar from '@/components/SearchBar';
 import { space } from '@/themes/space';
-import { guides } from '@/features/guides/data';
+import { guides } from '@/features/guides/services/guidesData';
 import GuideItem from '@/features/guides/components/GuideItem';
 import BookmarkedCard from '@/features/guides/components/BookmarkedCard';
 import CategoryFilter from '@/features/guides/components/CategoryFilter';

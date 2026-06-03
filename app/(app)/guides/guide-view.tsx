@@ -5,7 +5,7 @@ import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
-import { guides } from '@/features/guides/data';
+import { guides } from '@/features/guides/services/guidesData';
 import { CATEGORY_CONFIG } from '@/features/guides/constants';
 
 export default function GuideViewScreen() {
