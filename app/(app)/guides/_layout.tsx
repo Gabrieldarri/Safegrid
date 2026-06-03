@@ -24,6 +24,17 @@ export default function AppLayout() {
           header: () => <HeaderGeneral Title="Guides" />,
         }}
       />
+      <Stack.Screen
+        name="guide-view"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
     </Stack>
   );
 }
