@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import {
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import PostItem from '@/features/posts/components/PostItem';
+import SwipeablePostRow from '@/features/posts/components/SwipeablePostRow';
 import Badge from '@/components/Badge';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -19,7 +22,19 @@ import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingState
 import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
 
 export default function PostsScreen() {
-  const { posts, tags, selectedTag, handleTagPress, isLoading } = usePosts();
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
+  const {
+    posts,
+    tags,
+    selectedTag,
+    handleTagPress,
+    isLoading,
+    isRefreshing,
+    refreshPosts,
+    handleDeletePost,
+    deletingPostId,
+    isDeletingPost,
+  } = usePosts();
 
   return (
     <View style={styles.container}>
@@ -27,6 +42,13 @@ export default function PostsScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refreshPosts}
+            tintColor={colors.textMuted}
+          />
+        }
       >
         <View style={styles.sectionHeader}>
           <AppText variant="heading">Filter</AppText>
@@ -73,33 +95,61 @@ export default function PostsScreen() {
           <PostsEmptyStateCard style={styles.stateCard} />
         ) : (
           <View style={styles.postsList}>
-            {posts.map((post) => (
-              <PostItem
-                key={post.id}
-                badge={post.badge}
-                timestamp={post.timestamp}
-                content={post.content}
-                userFullName={post.userFullName}
-                onPress={() =>
-                  router.push({
-                    pathname: '/post-single',
-                    params: { id: post.id },
-                  })
-                }
-              />
-            ))}
+            {posts.map((post) => {
+              if (!post.isOwnPost) {
+                return (
+                  <PostItem
+                    key={post.id}
+                    badge={post.badge}
+                    timestamp={post.timestamp}
+                    content={post.content}
+                    userFullName={post.userFullName}
+                    onPress={() => {
+                      setOpenRowId(null);
+                      router.push({
+                        pathname: '/post-single',
+                        params: { id: post.id },
+                      });
+                    }}
+                  />
+                );
+              }
+
+              return (
+                <SwipeablePostRow
+                  key={post.id}
+                  post={post}
+                  onOpenPost={(postId) =>
+                    router.push({
+                      pathname: '/post-single',
+                      params: { id: postId },
+                    })
+                  }
+                  onEditPost={(postId) =>
+                    router.push({
+                      pathname: '/posts/post-create',
+                      params: { mode: 'edit', postId },
+                    })
+                  }
+                  onDeletePost={handleDeletePost}
+                  isDeleting={isDeletingPost && deletingPostId === post.id}
+                  isOpen={openRowId === post.id}
+                  onRequestOpen={(postId) => setOpenRowId(postId)}
+                  onRequestClose={() => setOpenRowId(null)}
+                />
+              );
+            })}
           </View>
         )}
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          onPress={() => router.push('/(app)/posts/post-create')}
+          onPress={() => router.push('/posts/post-create')}
           title="Tilføj Opslag"
           size="default"
         />
       </View>
       <LinearGradient
-        // Background Linear Gradient
         colors={['transparent', 'rgba(0,0,0,0.8)']}
         style={styles.footerGradient}
       />

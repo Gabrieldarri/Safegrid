@@ -12,7 +12,7 @@ export function ForgotPasswordLink() {
         hapticLightPress();
       }}
     >
-      <Text style={styles.label}>Forgot password?</Text>
+      <Text style={styles.label}>Glemt adgangskode?</Text>
     </Pressable>
   );
 }

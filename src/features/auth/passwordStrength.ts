@@ -1,6 +1,6 @@
 export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
 
-const STRENGTH_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'] as const;
+const STRENGTH_LABELS = ['', 'Svag', 'Okay', 'God', 'Stærk'] as const;
 
 export function getPasswordStrength(password: string): PasswordStrength {
   if (!password) return 0;

@@ -3,23 +3,23 @@ import { z, type ZodError } from 'zod';
 const emailField = z
   .string()
   .trim()
-  .min(1, 'Email is required')
-  .pipe(z.email({ error: 'Enter a valid email' }));
+  .min(1, 'E-mail er påkrævet')
+  .pipe(z.email({ error: 'Indtast en gyldig e-mail' }));
 
 export const signupSchema = z
   .object({
     email: emailField,
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
+    password: z.string().min(6, 'Adgangskoden skal være mindst 6 tegn'),
+    confirmPassword: z.string().min(1, 'Bekræft venligst din adgangskode'),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'Adgangskoderne matcher ikke',
     path: ['confirmPassword'],
   });
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(1, 'Adgangskode er påkrævet'),
 });
 
 export type SignupFormData = z.infer<typeof signupSchema>;
