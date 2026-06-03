@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { colors } from '@/themes/colors';
+import HeaderGeneral from '@/components/HeaderGeneral';
 
 export default function AppLayout() {
   return (
@@ -20,7 +21,7 @@ export default function AppLayout() {
       <Stack.Screen
         name="index"
         options={{
-          headerShown: false,
+          header: () => <HeaderGeneral Title="Kort" transparent />,
         }}
       />
     </Stack>
