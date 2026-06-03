@@ -43,7 +43,7 @@ const navigationItems: NavCardItem[] = [
     foregroundColor: colors.purple.foreground,
   },
   {
-    title: 'Nationale Info',
+    title: 'Nationale info',
     subtitle: 'Numre & frekvenser',
     route: '/national-info',
     icon: 'emergency',
