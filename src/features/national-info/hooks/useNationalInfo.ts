@@ -22,38 +22,36 @@ export function useNationalInfo() {
     DEFAULT_PRIMARY_RADIO_FREQUENCY_ID,
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const [nationalInfo, storedPrimaryId] = await Promise.all([
+        getNationalInfo(),
+        getStoredPrimaryRadioFrequencyId(),
+      ]);
+
+      setData(nationalInfo);
+      if (storedPrimaryId) {
+        setPrimaryRadioId(storedPrimaryId);
+      }
+    } catch (err) {
+      setData(null);
+      setError(
+        err instanceof Error ? err : new Error('Kunne ikke hente landsinfo'),
+      );
+      console.error('[national-info] Failed to load:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const [nationalInfo, storedPrimaryId] = await Promise.all([
-          getNationalInfo(),
-          getStoredPrimaryRadioFrequencyId(),
-        ]);
-
-        if (cancelled) {
-          return;
-        }
-
-        setData(nationalInfo);
-        if (storedPrimaryId) {
-          setPrimaryRadioId(storedPrimaryId);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-
     void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [load]);
 
   useEffect(() => {
     if (!data?.radioFrequencies.length) {
@@ -107,5 +105,7 @@ export function useNationalInfo() {
     radioFrequencies,
     selectPrimaryRadioFrequency,
     isLoading,
+    error,
+    reload: load,
   };
 }
