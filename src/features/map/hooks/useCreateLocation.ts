@@ -14,5 +14,8 @@ export function useCreateLocation(options?: UseCreateLocationOptions) {
       await queryClient.invalidateQueries({ queryKey: ['locations'] });
       options?.onSuccess?.();
     },
+    onError: (err) => {
+      console.error('[locations] Kunne ikke oprette placering:', err);
+    },
   });
 }

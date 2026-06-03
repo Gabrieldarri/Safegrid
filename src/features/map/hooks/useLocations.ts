@@ -22,7 +22,8 @@ export function useLocations() {
       );
       return { previous };
     },
-    onError: (_err, _id, context) => {
+    onError: (err, _id, context) => {
+      console.error('[locations] Kunne ikke slette placering:', err);
       if (context?.previous) {
         queryClient.setQueryData(QUERY_KEY, context.previous);
       }
@@ -32,6 +33,8 @@ export function useLocations() {
   return {
     locations: query.data ?? [],
     isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
     refetch: query.refetch,
     handleDeleteLocation: (id: string) => deleteMutation.mutate(id),
     deletingLocationId: deleteMutation.variables ?? null,

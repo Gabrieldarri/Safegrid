@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Alert,
   View,
   StyleSheet,
@@ -59,6 +60,9 @@ function centerRegionFromCoordinates(
 export default function MapScreen() {
   const {
     locations,
+    isLoading,
+    isError,
+    error,
     handleDeleteLocation,
     isDeletingLocation,
     deletingLocationId,
@@ -148,6 +152,23 @@ export default function MapScreen() {
               </Pressable>
             </View>
           }
+          ListEmptyComponent={
+            isLoading ? (
+              <ActivityIndicator
+                size="small"
+                color={colors.textMuted}
+                style={styles.stateIndicator}
+              />
+            ) : isError ? (
+              <AppText variant="secondary" style={styles.stateText}>
+                {error?.message ?? 'Kunne ikke hente placeringer'}
+              </AppText>
+            ) : (
+              <AppText variant="secondary" style={styles.stateText}>
+                Ingen placeringer endnu
+              </AppText>
+            )
+          }
           renderItem={({ item }) => {
             const colorDef =
               locationColors.find((c) => c.key === item.color) ??
@@ -226,5 +247,12 @@ const styles = StyleSheet.create({
   addItemButton: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  stateIndicator: {
+    marginTop: space.lg,
+  },
+  stateText: {
+    marginTop: space.lg,
+    textAlign: 'center',
   },
 });

@@ -24,5 +24,8 @@ export function useUpdateLocation(options?: UseUpdateLocationOptions) {
       await queryClient.invalidateQueries({ queryKey: ['locations'] });
       options?.onSuccess?.();
     },
+    onError: (err) => {
+      console.error('[locations] Kunne ikke opdatere placering:', err);
+    },
   });
 }
