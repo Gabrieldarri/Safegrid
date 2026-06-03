@@ -6,6 +6,7 @@ import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
 import { CATEGORY_CONFIG } from '../constants';
 import type { Guide } from '../types';
+import Card from '@/components/Card';
 
 type Props = {
   guide: Guide;
@@ -14,18 +15,29 @@ type Props = {
   onToggleBookmark: () => void;
 };
 
-export default function GuideItem({ guide, isBookmarked, onPress, onToggleBookmark }: Props) {
+export default function GuideItem({
+  guide,
+  isBookmarked,
+  onPress,
+  onToggleBookmark,
+}: Props) {
   const config = CATEGORY_CONFIG[guide.category];
 
   return (
-    <View style={styles.container}>
+    <Card style={styles.container}>
       <Pressable onPress={onPress} style={styles.row}>
         <View style={[styles.icon, { backgroundColor: config.background }]}>
-          <MaterialIcons name={config.iconName} size={20} color={config.color} />
+          <MaterialIcons
+            name={config.iconName}
+            size={20}
+            color={config.color}
+          />
         </View>
         <View style={styles.text}>
           <AppText variant="title">{guide.title}</AppText>
-          <AppText variant="secondary" numberOfLines={1}>{guide.description}</AppText>
+          <AppText variant="secondary" numberOfLines={1}>
+            {guide.description}
+          </AppText>
         </View>
       </Pressable>
       <Pressable
@@ -42,7 +54,7 @@ export default function GuideItem({ guide, isBookmarked, onPress, onToggleBookma
           color={isBookmarked ? colors.orange.foreground : colors.textMuted}
         />
       </Pressable>
-    </View>
+    </Card>
   );
 }
 
@@ -50,13 +62,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.foreground,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: space.lg,
-    paddingLeft: space.lg,
-    paddingRight: space.md,
   },
   row: {
     flex: 1,

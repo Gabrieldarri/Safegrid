@@ -24,7 +24,11 @@ export default function GuideViewScreen() {
     >
       <View style={styles.header}>
         <View style={[styles.icon, { backgroundColor: config.background }]}>
-          <MaterialIcons name={config.iconName} size={28} color={config.color} />
+          <MaterialIcons
+            name={config.iconName}
+            size={28}
+            color={config.color}
+          />
         </View>
         <View style={styles.headerText}>
           <AppText variant="title">{guide.title}</AppText>
@@ -42,7 +46,7 @@ export default function GuideViewScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: space.xl,
-    paddingTop: space.lg,
+    paddingTop: space.xl,
     paddingBottom: space.xxl,
     gap: space.lg,
   },

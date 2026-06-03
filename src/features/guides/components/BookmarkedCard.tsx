@@ -6,6 +6,7 @@ import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
 import { CATEGORY_CONFIG } from '../constants';
 import type { Guide } from '../types';
+import Card from '@/components/Card';
 
 type Props = {
   guide: Guide;
@@ -16,27 +17,33 @@ export default function BookmarkedCard({ guide, onPress }: Props) {
   const config = CATEGORY_CONFIG[guide.category];
 
   return (
-    <Pressable onPress={onPress} style={styles.card}>
-      <View style={[styles.icon, { backgroundColor: config.background }]}>
-        <MaterialIcons name={config.iconName} size={22} color={config.color} />
-      </View>
-      <AppText variant="secondary" style={styles.title} numberOfLines={2}>
-        {guide.title}
-      </AppText>
-    </Pressable>
+    <Card style={styles.container}>
+      <Pressable onPress={onPress} style={styles.card}>
+        <View style={[styles.icon, { backgroundColor: config.background }]}>
+          <MaterialIcons
+            name={config.iconName}
+            size={22}
+            color={config.color}
+          />
+        </View>
+        <AppText variant="secondary" style={styles.title} numberOfLines={2}>
+          {guide.title}
+        </AppText>
+      </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  container: {
     width: 80,
-    backgroundColor: colors.foreground,
-    borderRadius: radius.md,
-    borderWidth: 1,
     borderColor: colors.border,
-    padding: space.sm,
+    padding: space.md,
     alignItems: 'center',
     gap: space.sm,
+  },
+  card: {
+    alignItems: 'center',
   },
   icon: {
     width: 44,
