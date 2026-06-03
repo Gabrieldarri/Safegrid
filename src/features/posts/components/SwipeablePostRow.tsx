@@ -9,9 +9,6 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import type { Post } from '@/features/posts/types/postType';
 
-const ACTION_BUTTON_WIDTH = 76;
-const SWIPE_ACTION_WIDTH = ACTION_BUTTON_WIDTH * 2;
-
 type SwipeablePostRowProps = {
   post: Post;
   onOpenPost: (postId: string) => void;
@@ -106,9 +103,7 @@ export default function SwipeablePostRow({
       friction={1}
       overshootRight
       overshootFriction={8}
-      rightThreshold={SWIPE_ACTION_WIDTH / 2}
-      containerStyle={styles.swipeRow}
-      childrenContainerStyle={styles.swipeCard}
+      rightThreshold={38}
       renderRightActions={renderRightActions}
       onSwipeableOpen={() => onRequestOpen(post.id)}
       onSwipeableClose={onRequestClose}
@@ -118,7 +113,6 @@ export default function SwipeablePostRow({
         timestamp={post.timestamp}
         content={post.content}
         userFullName={post.userFullName}
-        style={styles.swipePostCard}
         onPress={() => {
           closeActions();
           onOpenPost(post.id);
@@ -131,35 +125,26 @@ export default function SwipeablePostRow({
 const styles = StyleSheet.create({
   swipeActions: {
     flexDirection: 'row',
-    alignItems: 'stretch',
-    width: SWIPE_ACTION_WIDTH,
-  },
-  swipeRow: {
-    borderRadius: space.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.foreground,
-    overflow: 'hidden',
-  },
-  swipeCard: {
-    backgroundColor: colors.foreground,
-  },
-  swipePostCard: {
-    borderWidth: 0,
-    borderRadius: 0,
+    width: '45%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.md,
   },
   swipeButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    flex: 1,
-    width: ACTION_BUTTON_WIDTH,
-    minHeight: 64,
+    height: 50,
+    width: 50,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   swipeEditButton: {
-    backgroundColor: colors.edit,
+    backgroundColor: colors.edit.background,
+    borderColor: colors.edit.foreground,
   },
   swipeDeleteButton: {
-    backgroundColor: colors.delete,
+    borderColor: colors.delete.foreground,
+    backgroundColor: colors.delete.background,
   },
   swipeButtonPressed: {
     opacity: 0.85,

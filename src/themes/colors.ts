@@ -25,6 +25,12 @@ export const colors = {
     foreground: '#AD46FF',
     background: '#59168B',
   },
-  edit: '#1D4ED8',
-  delete: '#B91C1C',
+  edit: {
+    foreground: '#00a6f4',
+    background: '#024a70',
+  },
+  delete: {
+    foreground: '#e5484d',
+    background: '#4d1719',
+  },
 } as const;
