@@ -21,7 +21,27 @@ export default function AppLayout() {
       <Stack.Screen
         name="index"
         options={{
-          header: () => <HeaderGeneral Title="Kort" />,
+          header: () => <HeaderGeneral Title="Kort" transparent />,
+        }}
+      />
+      <Stack.Screen
+        name="map-create"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+        }}
+      />
+      <Stack.Screen
+        name="map-edit"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
         }}
       />
     </Stack>
