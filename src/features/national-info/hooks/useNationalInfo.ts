@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
+import { hapticLightPress } from '@/lib/haptics';
 import { DEFAULT_PRIMARY_RADIO_FREQUENCY_ID } from '../constants';
 import { getNationalInfo } from '../services/nationalInfoService';
 import {
@@ -13,6 +15,7 @@ import {
 } from '../utils/radioFrequency';
 
 export function useNationalInfo() {
+  const reduceMotion = useReducedMotion();
   const [data, setData] = useState<NationalInfo | null>(null);
   const [primaryRadioId, setPrimaryRadioId] = useState(
     DEFAULT_PRIMARY_RADIO_FREQUENCY_ID,
@@ -69,10 +72,14 @@ export function useNationalInfo() {
         return;
       }
 
+      if (!reduceMotion) {
+        hapticLightPress();
+      }
+
       setPrimaryRadioId(id);
       await setStoredPrimaryRadioFrequencyId(id);
     },
-    [primaryRadioId],
+    [primaryRadioId, reduceMotion],
   );
 
   return {

@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import AppText from '@/components/AppText';
+import { useRadioRowLayoutTransition } from '@/features/national-info/hooks/useRadioRowLayoutTransition';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import type { RadioFrequency } from '../types/radioFrequency';
@@ -18,6 +20,7 @@ export default function RadioFrequencyRow({
   onPress,
 }: RadioFrequencyRowProps) {
   const isPrimary = !!item.isPrimary;
+  const layoutTransition = useRadioRowLayoutTransition();
 
   return (
     <Pressable
@@ -45,7 +48,11 @@ export default function RadioFrequencyRow({
             </AppText>
             <AppText variant="secondary">{item.station}</AppText>
           </View>
-          {isPrimary ? <RadioPrimaryBadge /> : null}
+          {isPrimary ? (
+            <Animated.View layout={layoutTransition}>
+              <RadioPrimaryBadge />
+            </Animated.View>
+          ) : null}
         </View>
         <AppText variant="secondary">{item.description}</AppText>
       </View>
