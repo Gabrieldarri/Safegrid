@@ -21,7 +21,7 @@ export default function AppLayout() {
       <Stack.Screen
         name="index"
         options={{
-          header: () => <HeaderGeneral Title="Nationale Info" />,
+          header: () => <HeaderGeneral Title="Nationale info" />,
         }}
       />
     </Stack>
