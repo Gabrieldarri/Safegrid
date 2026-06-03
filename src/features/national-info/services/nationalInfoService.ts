@@ -7,6 +7,8 @@ const MOCK_NATIONAL_INFO: NationalInfo = {
     timestamp: '2 t. siden',
     summary:
       'Alvorlig krisesituation. Strømudfald og begrænsede vandforsyninger.',
+    details:
+      'Myndighederne opfordrer borgere til at holde sig orienteret via DR P1 og lokale kanaler. Vandforsyningen forventes påvirket i de næste 24–48 timer. Saml vand, batterier og nødvendige mediciner. Undgå unødvendig bilkørsel og følg kommunens vejledning på beredskabsinfo.dk.',
     severity: 'alvorlig',
   },
   emergencyNumbers: [

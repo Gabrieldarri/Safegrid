@@ -15,6 +15,7 @@ type LatestNewsCardProps = {
 export default function LatestNewsCard({ news }: LatestNewsCardProps) {
   const [expanded, setExpanded] = useState(false);
   const accentColor = colors.severity[news.severity];
+  const hasDetails = !!news.details?.trim();
 
   return (
     <Card
@@ -39,23 +40,31 @@ export default function LatestNewsCard({ news }: LatestNewsCardProps) {
         <AppText variant="secondary">{news.timestamp}</AppText>
       </View>
 
-      <AppText variant="body" numberOfLines={expanded ? undefined : 2}>
+      <AppText variant="body" numberOfLines={expanded || !hasDetails ? undefined : 2}>
         {news.summary}
       </AppText>
 
-      <Pressable
-        onPress={() => setExpanded((value) => !value)}
-        style={styles.expandButton}
-        accessibilityRole="button"
-        accessibilityLabel={expanded ? 'Vis mindre' : 'Vis mere'}
-      >
-        <MaterialIcons
-          name={expanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-          size={16}
-          color={colors.textMuted}
-        />
-        <AppText variant="secondary">Vis mere</AppText>
-      </Pressable>
+      {expanded && hasDetails ? (
+        <AppText variant="body">{news.details}</AppText>
+      ) : null}
+
+      {hasDetails ? (
+        <Pressable
+          onPress={() => setExpanded((value) => !value)}
+          style={styles.expandButton}
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? 'Vis mindre' : 'Vis mere'}
+        >
+          <MaterialIcons
+            name={expanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+            size={16}
+            color={colors.textMuted}
+          />
+          <AppText variant="secondary">
+            {expanded ? 'Vis mindre' : 'Vis mere'}
+          </AppText>
+        </Pressable>
+      ) : null}
 
       <SeverityIndicator activeLevel={news.severity} />
     </Card>
