@@ -1,90 +1,152 @@
-import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Dimensions,
+  Pressable,
+} from 'react-native';
 import MapView from 'react-native-maps';
+import { useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import { radius } from '@/themes/radius';
 import AppText from '@/components/AppText';
+import MapListItem from '@/features/map/components/MapListItem';
+import MapMarker from '@/features/map/components/MapMarker';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useLocations } from '@/features/map/hooks/useLocations';
+import { locationColors, type LocationIconName } from '@/features/map/constants';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const OVERLAY_HEIGHT = SCREEN_HEIGHT * 0.4;
 
-const initialRegion = {
-  latitude: 56.1629,
-  longitude: 10.2039,
-  latitudeDelta: 0.0922,
-  longitudeDelta: 0.0421,
+const DENMARK_REGION = {
+  latitude: 56.0,
+  longitude: 10.5,
+  latitudeDelta: 5.5,
+  longitudeDelta: 5.0,
 };
 
-type Location = {
-  id: string;
-  title: string;
-  subtitle: string;
-  distance: string;
-};
+function parseCoordinates(raw: string | null) {
+  if (!raw) return null;
+  const [lat, lng] = raw.split(',').map(Number);
+  if (isNaN(lat) || isNaN(lng)) return null;
+  return { latitude: lat, longitude: lng };
+}
 
-const mockLocations: Location[] = [
-  {
-    id: '1',
-    title: 'Nødudgang',
-    subtitle: 'Bygning A, stueetagen',
-    distance: '50 m',
-  },
-  {
-    id: '2',
-    title: 'Brandslukker',
-    subtitle: 'Ved hovedtrappen',
-    distance: '120 m',
-  },
-  {
-    id: '3',
-    title: 'Førstehjælp',
-    subtitle: 'Kantinen, 1. sal',
-    distance: '200 m',
-  },
-  {
-    id: '4',
-    title: 'Samlingspunkt',
-    subtitle: 'Parkeringspladsen',
-    distance: '300 m',
-  },
-  {
-    id: '5',
-    title: 'Hjertestarter',
-    subtitle: 'Ved receptionen',
-    distance: '80 m',
-  },
-];
+function centerRegionFromCoordinates(
+  coords: { latitude: number; longitude: number }[],
+) {
+  const lats = coords.map((c) => c.latitude);
+  const lngs = coords.map((c) => c.longitude);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  return {
+    latitude: (minLat + maxLat) / 2,
+    longitude: (minLng + maxLng) / 2,
+    latitudeDelta: Math.max(maxLat - minLat, 0.05) * 2,
+    longitudeDelta: Math.max(maxLng - minLng, 0.05) * 2,
+  };
+}
 
 export default function MapScreen() {
+  const { locations } = useLocations();
+  const mapRef = useRef<MapView>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const coords = locations
+      .map((l) => parseCoordinates(l.coordinates))
+      .filter((c): c is { latitude: number; longitude: number } => c !== null);
+
+    if (coords.length === 0) return;
+
+    mapRef.current?.animateToRegion(centerRegionFromCoordinates(coords), 800);
+  }, [locations]);
+
+  function handleSelect(id: string) {
+    setSelectedId((current) => (current === id ? null : id));
+
+    const location = locations.find((l) => l.id === id);
+    const coordinate = parseCoordinates(location?.coordinates ?? null);
+    if (coordinate) {
+      mapRef.current?.animateToRegion(
+        { ...coordinate, latitudeDelta: 0.005, longitudeDelta: 0.005 },
+        500,
+      );
+    }
+  }
+
   return (
     <View style={styles.container}>
       <MapView
+        ref={mapRef}
         style={StyleSheet.absoluteFillObject}
-        initialRegion={initialRegion}
+        initialRegion={DENMARK_REGION}
         showsPointsOfInterest={false}
         showsIndoors={false}
         showsBuildings={false}
         showsUserLocation={true}
         showsMyLocationButton={true}
-      />
+      >
+        {locations.map((location) => {
+          const coordinate = parseCoordinates(location.coordinates);
+          if (!coordinate) return null;
+          const colorDef =
+            locationColors.find((c) => c.key === location.color) ?? locationColors[0];
+          return (
+            <MapMarker
+              key={location.id}
+              id={location.id}
+              coordinate={coordinate}
+              iconName={location.icon as LocationIconName}
+              iconForeground={colorDef.foreground}
+              iconBackground={colorDef.background}
+              isSelected={selectedId === location.id}
+              onPress={handleSelect}
+            />
+          );
+        })}
+      </MapView>
 
       <View style={styles.overlay}>
-        <AppText variant="title" style={styles.overlayTitle}>
-          Nærliggende punkter
-        </AppText>
-
         <FlatList
-          data={mockLocations}
+          data={locations}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.listItem}>
-              <View style={styles.listItemBody}>
-                <AppText variant="body">{item.title}</AppText>
-                <AppText variant="secondary">{item.subtitle}</AppText>
-              </View>
-              <AppText variant="secondary">{item.distance}</AppText>
+          contentContainerStyle={styles.listContent}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <AppText variant="title" style={styles.overlayTitle}>
+                Nærliggende punkter
+              </AppText>
+              <Pressable
+                style={styles.addItemButton}
+                onPress={() => router.push('/(app)/map/map-create')}
+              >
+                <AppText variant="secondary">Tilføj placering</AppText>
+                <MaterialIcons name="add" size={16} color={colors.textMuted} />
+              </Pressable>
             </View>
-          )}
+          }
+          renderItem={({ item }) => {
+            const colorDef =
+              locationColors.find((c) => c.key === item.color) ?? locationColors[0];
+            return (
+              <MapListItem
+                id={item.id}
+                title={item.title}
+                subtitle={item.content ?? ''}
+                iconName={item.icon as LocationIconName}
+                iconForeground={colorDef.foreground}
+                iconBackground={colorDef.background}
+                isSelected={selectedId === item.id}
+                onPress={handleSelect}
+              />
+            );
+          }}
         />
       </View>
     </View>
@@ -98,31 +160,30 @@ const styles = StyleSheet.create({
   overlay: {
     position: 'absolute',
     bottom: 0,
-    left: 0,
-    right: 0,
+    left: '2.5%',
+    right: '2.5%',
     height: OVERLAY_HEIGHT,
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-
     borderColor: colors.border,
     paddingHorizontal: space.lg,
     paddingTop: space.lg,
     paddingBottom: space.xxl,
   },
-
+  listHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   overlayTitle: {
     marginBottom: space.md,
   },
-  listItem: {
+  listContent: {
+    gap: space.sm,
+  },
+  addItemButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  listItemBody: {
-    gap: space.xxs,
   },
 });
