@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Marker } from 'react-native-maps';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -35,8 +36,7 @@ export default function MapMarker({
             {
               backgroundColor: iconBackground,
               borderColor: iconForeground,
-              borderWidth: isSelected ? 2.5 : 1.5,
-              transform: [{ scale: isSelected ? 1.2 : 1 }],
+              borderWidth: isSelected ? 2.5 : 0.5,
             },
           ]}
         >
@@ -53,8 +53,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bubble: {
-    width: 38,
-    height: 38,
+    width: 42,
+    height: 42,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
