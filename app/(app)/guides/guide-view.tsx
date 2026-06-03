@@ -9,7 +9,8 @@ import { guides } from '@/features/guides/data';
 import { CATEGORY_CONFIG } from '@/features/guides/constants';
 
 export default function GuideViewScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const guide = guides.find((g) => g.id === id);
 
   if (!guide) return null;

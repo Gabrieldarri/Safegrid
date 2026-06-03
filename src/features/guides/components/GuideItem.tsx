@@ -28,7 +28,14 @@ export default function GuideItem({ guide, isBookmarked, onPress, onToggleBookma
           <AppText variant="secondary" numberOfLines={1}>{guide.description}</AppText>
         </View>
       </Pressable>
-      <Pressable onPress={onToggleBookmark} hitSlop={8} style={styles.bookmarkButton}>
+      <Pressable
+        onPress={onToggleBookmark}
+        hitSlop={8}
+        style={styles.bookmarkButton}
+        accessibilityRole="button"
+        accessibilityLabel={isBookmarked ? 'Fjern bogmærke' : 'Tilføj bogmærke'}
+        accessibilityState={{ selected: isBookmarked }}
+      >
         <MaterialIcons
           name={isBookmarked ? 'bookmark' : 'bookmark-border'}
           size={20}

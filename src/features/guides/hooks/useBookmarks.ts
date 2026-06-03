@@ -1,27 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = 'guide_bookmarks';
 
 export function useBookmarks() {
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+  const mounted = useRef(true);
 
   useEffect(() => {
+    mounted.current = true;
     async function load() {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) setBookmarkedIds(JSON.parse(raw));
+        if (raw && mounted.current) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setBookmarkedIds(parsed);
+        }
       } catch {}
     }
     load();
+    return () => { mounted.current = false; };
   }, []);
 
-  async function toggleBookmark(id: string) {
-    const updated = bookmarkedIds.includes(id)
-      ? bookmarkedIds.filter((b) => b !== id)
-      : [...bookmarkedIds, id];
-    setBookmarkedIds(updated);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  function toggleBookmark(id: string) {
+    setBookmarkedIds((prev) => {
+      const updated = prev.includes(id)
+        ? prev.filter((b) => b !== id)
+        : [...prev, id];
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(() => {});
+      return updated;
+    });
   }
 
   function isBookmarked(id: string) {
