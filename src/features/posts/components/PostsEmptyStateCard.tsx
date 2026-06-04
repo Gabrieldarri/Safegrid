@@ -16,8 +16,8 @@ export default function PostsEmptyStateCard({
 }: PostsEmptyStateCardProps) {
   return (
     <Card style={[styles.card, style]}>
-      <AppText variant="heading2">{title}</AppText>
-      <AppText variant="secondary">{message}</AppText>
+      <AppText variant="headline">{title}</AppText>
+      <AppText variant="callout">{message}</AppText>
     </Card>
   );
 }

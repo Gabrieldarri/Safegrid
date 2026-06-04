@@ -15,12 +15,12 @@ type TextVariant =
   | 'subhead'
   | 'footnote'
   | 'caption1'
-  | 'caption2'
-  // legacy aliases
-  | 'title'
-  | 'heading'
-  | 'heading2'
-  | 'secondary';
+  | 'caption2';
+// legacy aliases
+//   | 'title'
+//   | 'heading'
+//   | 'heading2'
+//   | 'secondary';
 
 type AppTextProps = TextProps & {
   children: ReactNode;
@@ -38,19 +38,19 @@ const variantStyles: Record<TextVariant, TextStyle> = {
     color: colors.text,
   },
   title1: {
-    fontFamily: text.family.regular,
+    fontFamily: text.family.bold,
     fontSize: 28,
     lineHeight: 34,
     color: colors.text,
   },
   title2: {
-    fontFamily: text.family.regular,
+    fontFamily: text.family.bold,
     fontSize: 22,
     lineHeight: 28,
     color: colors.text,
   },
   title3: {
-    fontFamily: text.family.regular,
+    fontFamily: text.family.semiBold,
     fontSize: 20,
     lineHeight: 25,
     color: colors.text,
@@ -71,7 +71,7 @@ const variantStyles: Record<TextVariant, TextStyle> = {
     fontFamily: text.family.regular,
     fontSize: 16,
     lineHeight: 21,
-    color: colors.text,
+    color: colors.textMuted,
   },
   subhead: {
     fontFamily: text.family.regular,
@@ -98,32 +98,32 @@ const variantStyles: Record<TextVariant, TextStyle> = {
     color: colors.textMuted,
   },
   // Legacy aliases mapped to nearest HIG equivalents
-  title: {
-    fontFamily: text.family.semiBold,
-    fontSize: 20,
-    lineHeight: 25,
-    color: colors.text,
-  },
-  heading: {
-    fontFamily: text.family.semiBold,
-    fontSize: 17,
-    lineHeight: 22,
-    letterSpacing: 0.574,
-    textTransform: 'uppercase',
-    color: colors.text,
-  },
-  heading2: {
-    fontFamily: text.family.semiBold,
-    fontSize: 17,
-    lineHeight: 22,
-    color: colors.text,
-  },
-  secondary: {
-    fontFamily: text.family.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
+  //   title: {
+  //     fontFamily: text.family.semiBold,
+  //     fontSize: 20,
+  //     lineHeight: 25,
+  //     color: colors.text,
+  //   },
+  //   heading: {
+  //     fontFamily: text.family.semiBold,
+  //     fontSize: 17,
+  //     lineHeight: 22,
+  //     letterSpacing: 0.574,
+  //     textTransform: 'uppercase',
+  //     color: colors.text,
+  //   },
+  //   heading2: {
+  //     fontFamily: text.family.semiBold,
+  //     fontSize: 17,
+  //     lineHeight: 22,
+  //     color: colors.text,
+  //   },
+  //   secondary: {
+  //     fontFamily: text.family.regular,
+  //     fontSize: 13,
+  //     lineHeight: 18,
+  //     color: colors.textMuted,
+  //   },
 };
 
 export default function AppText({

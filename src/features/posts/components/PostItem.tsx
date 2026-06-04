@@ -38,9 +38,9 @@ export default function PostItem({
             backgroundColor={colors.orange.background}
             textColor={colors.orange.foreground}
           />
-          <AppText variant="secondary">{timestamp}</AppText>
+          <AppText variant="caption1">{timestamp}</AppText>
         </View>
-        <AppText variant="heading" numberOfLines={1}>
+        <AppText variant="title3" numberOfLines={1}>
           {userFullName}
         </AppText>
         <View style={styles.content}>
@@ -53,7 +53,7 @@ export default function PostItem({
             size={16}
             color={colors.textMuted}
           />
-          <AppText variant="secondary">Læs mere</AppText>
+          <AppText variant="caption1">Læs mere</AppText>
         </View>
       </Card>
     </Pressable>

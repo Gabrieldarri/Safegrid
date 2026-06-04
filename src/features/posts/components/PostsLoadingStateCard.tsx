@@ -21,7 +21,7 @@ export default function PostsLoadingStateCard({
   return (
     <Card style={[styles.card, style]}>
       <ActivityIndicator color={colors.text} />
-      <AppText variant="secondary">{message}</AppText>
+      <AppText variant="callout">{message}</AppText>
     </Card>
   );
 }

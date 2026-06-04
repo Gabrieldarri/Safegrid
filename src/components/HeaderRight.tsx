@@ -6,6 +6,7 @@ import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
 import { text } from '@/themes/text';
+import AppText from './AppText';
 
 function getStatusBadge(mode: ReturnType<typeof useAuth>['connectionMode']) {
   if (mode === 'online') {
@@ -44,9 +45,9 @@ const ConnectionStatus = () => {
   return (
     <View style={[styles.statusContainer, badge.containerStyle]}>
       <MaterialIcons name={badge.iconName} size={20} color={badge.iconColor} />
-      <Text style={[styles.statusText, badge.textStyle]}>
+      <AppText variant="callout" style={badge.textStyle}>
         {badge.label}
-      </Text>
+      </AppText>
     </View>
   );
 };
@@ -66,7 +67,7 @@ export default function HeaderRight() {
         onPress={() => router.push('/profile')}
         disabled={isOnProfile}
       >
-        <MaterialIcons name="person" size={18} color={colors.text} />
+        <MaterialIcons name="person" size={24} color={colors.text} />
       </Pressable>
     </View>
   );
@@ -76,14 +77,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: space.sm,
   },
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
     borderRadius: radius.full,
   },
   statusOnline: {
@@ -95,11 +97,6 @@ const styles = StyleSheet.create({
   statusChecking: {
     backgroundColor: colors.foreground,
   },
-  statusText: {
-    fontFamily: text.family.medium,
-    fontSize: text.size.sm,
-    lineHeight: text.lineHeight.sm,
-  },
   statusTextOnline: {
     color: colors.emerald.foreground,
   },
@@ -110,8 +107,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   profileButton: {
-    height: 34,
-    width: 34,
+    height: 44,
+    width: 44,
     borderRadius: radius.full,
     backgroundColor: colors.foreground,
     alignItems: 'center',

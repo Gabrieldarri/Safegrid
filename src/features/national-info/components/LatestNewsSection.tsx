@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
-import { colors } from '@/themes/colors';
+import { Button } from '@/components/Button';
 import { space } from '@/themes/space';
 import type { LatestNews } from '../types/latestNews';
 import LatestNewsCard from './LatestNewsCard';
@@ -15,14 +14,7 @@ export default function LatestNewsSection({ news }: LatestNewsSectionProps) {
     <View style={styles.section}>
       <View style={styles.header}>
         <AppText variant="heading">Seneste nyt</AppText>
-        <View style={styles.seeAll}>
-          <AppText variant="secondary">Se tidligere</AppText>
-          <MaterialIcons
-            name="chevron-right"
-            size={16}
-            color={colors.textMuted}
-          />
-        </View>
+        <Button variant="text" title="Se tidligere" icon="chevron-right" />
       </View>
       <LatestNewsCard news={news} />
     </View>
@@ -36,10 +28,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  seeAll: {
-    flexDirection: 'row',
     alignItems: 'center',
   },
 });

@@ -18,10 +18,14 @@ export default function HeaderGeneral({
   const inner = (
     <View style={styles.container}>
       <View style={styles.backTitle}>
-        <Pressable onPress={() => router.back()} accessibilityLabel="Back">
-          <MaterialIcons name="arrow-back" size={18} color={colors.text} />
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          accessibilityLabel="Back"
+        >
+          <MaterialIcons name="arrow-back" size={20} color={colors.text} />
         </Pressable>
-        <AppText variant="title">{Title}</AppText>
+        <AppText variant="headline">{Title}</AppText>
       </View>
       <HeaderRight />
     </View>
@@ -66,6 +70,14 @@ const styles = StyleSheet.create({
   backTitle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space.sm,
+  },
+  backButton: {
+    height: 44,
+    width: 44,
+    borderRadius: 22,
+    backgroundColor: colors.foreground,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

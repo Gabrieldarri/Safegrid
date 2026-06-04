@@ -1,7 +1,7 @@
 import { View, Image, StyleSheet } from 'react-native';
 
 import AppText from '@/components/AppText';
-import { text } from '@/themes/text';
+import { space } from '@/themes/space';
 
 export default function HomeLogo() {
   return (
@@ -11,10 +11,8 @@ export default function HomeLogo() {
         style={styles.logo}
       />
       <View style={styles.textContainer}>
-        <AppText variant="title">SafeGrid</AppText>
-        <AppText variant="secondary" style={{ textTransform: 'uppercase' }}>
-          Beredskab
-        </AppText>
+        <AppText variant="headline">SafeGrid</AppText>
+        <AppText variant="callout">Lokalområdets Navn</AppText>
       </View>
     </View>
   );
@@ -24,14 +22,14 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: space.sm,
   },
   logo: {
-    width: 34,
-    height: 34,
+    width: 42,
+    height: 42,
   },
   textContainer: {
     flexDirection: 'column',
-    width: '50%',
+    width: 'auto',
   },
 });
