@@ -22,6 +22,7 @@ import {
   locationColors,
   type LocationIconName,
 } from '@/features/map/constants';
+import { Button } from '@/components/Button';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const OVERLAY_HEIGHT = SCREEN_HEIGHT * 0.4;
@@ -140,16 +141,13 @@ export default function MapScreen() {
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={
             <View style={styles.listHeader}>
-              <AppText variant="title" style={styles.overlayTitle}>
-                Nærliggende punkter
-              </AppText>
-              <Pressable
-                style={styles.addItemButton}
+              <AppText variant="title2">Placeringer</AppText>
+              <Button
+                variant="text"
+                title="Tilføj placering"
+                icon="add"
                 onPress={() => router.push('/(app)/map/map-create')}
-              >
-                <AppText variant="secondary">Tilføj placering</AppText>
-                <MaterialIcons name="add" size={16} color={colors.textMuted} />
-              </Pressable>
+              />
             </View>
           }
           ListEmptyComponent={
@@ -160,11 +158,11 @@ export default function MapScreen() {
                 style={styles.stateIndicator}
               />
             ) : isError ? (
-              <AppText variant="secondary" style={styles.stateText}>
+              <AppText variant="callout" style={styles.stateText}>
                 {error?.message ?? 'Kunne ikke hente placeringer'}
               </AppText>
             ) : (
-              <AppText variant="secondary" style={styles.stateText}>
+              <AppText variant="callout" style={styles.stateText}>
                 Ingen placeringer endnu
               </AppText>
             )
@@ -237,12 +235,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  overlayTitle: {
     marginBottom: space.md,
   },
+
   listContent: {
-    gap: space.sm,
+    gap: space.md,
   },
   addItemButton: {
     flexDirection: 'row',

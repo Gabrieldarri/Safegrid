@@ -35,11 +35,13 @@ export default function MapListItem({
         <IconBox
           backgroundColor={iconBackground}
           iconColor={iconForeground}
-          icon={<MaterialIcons name={iconName} size={24} color={iconForeground} />}
+          icon={
+            <MaterialIcons name={iconName} size={24} color={iconForeground} />
+          }
         />
         <View style={styles.content}>
-          <AppText variant="heading2">{title}</AppText>
-          <AppText variant="secondary">{subtitle}</AppText>
+          <AppText variant="headline">{title}</AppText>
+          <AppText variant="caption1">{subtitle}</AppText>
         </View>
       </Card>
     </Pressable>
