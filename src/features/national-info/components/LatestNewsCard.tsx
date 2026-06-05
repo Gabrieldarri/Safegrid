@@ -11,10 +11,7 @@ import AppText from '@/components/AppText';
 import Card from '@/components/Card';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
-import {
-  radioRowLayoutTransition,
-  smoothTimingConfig,
-} from '../constants';
+import { radioRowLayoutTransition, smoothTimingConfig } from '../constants';
 import type { LatestNews } from '../types/latestNews';
 import ExpandableNewsDetails from './ExpandableNewsDetails';
 import SeverityIndicator from './SeverityIndicator';
@@ -57,13 +54,13 @@ export default function LatestNewsCard({ news }: LatestNewsCardProps) {
         <View style={styles.headlineRow}>
           <View style={[styles.dot, { backgroundColor: accentColor }]} />
           <AppText
-            variant="heading"
+            variant="headline"
             style={[styles.headline, { color: accentColor }]}
           >
             {news.headline.toUpperCase()}
           </AppText>
         </View>
-        <AppText variant="secondary">{news.timestamp}</AppText>
+        <AppText variant="caption1">{news.timestamp}</AppText>
       </View>
 
       <Animated.View layout={layoutTransition}>
@@ -95,7 +92,7 @@ export default function LatestNewsCard({ news }: LatestNewsCardProps) {
               color={colors.textMuted}
             />
           </Animated.View>
-          <AppText variant="secondary">
+          <AppText variant="caption1">
             {expanded ? 'Vis mindre' : 'Vis mere'}
           </AppText>
         </Pressable>
@@ -139,5 +136,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
     alignSelf: 'flex-start',
+    paddingVertical: space.sm,
   },
 });

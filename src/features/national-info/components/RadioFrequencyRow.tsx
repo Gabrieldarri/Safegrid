@@ -7,6 +7,7 @@ import { space } from '@/themes/space';
 import type { RadioFrequency } from '../types/radioFrequency';
 import RadioFrequencyIcon from './RadioFrequencyIcon';
 import RadioPrimaryBadge from './RadioPrimaryBadge';
+import Badge from '@/components/Badge';
 
 type RadioFrequencyRowProps = {
   item: RadioFrequency;
@@ -43,18 +44,20 @@ export default function RadioFrequencyRow({
       <View style={styles.content}>
         <View style={styles.titleRow}>
           <View style={styles.titleLeft}>
-            <AppText variant="title" style={styles.frequency}>
-              {item.frequency}
-            </AppText>
-            <AppText variant="secondary">{item.station}</AppText>
+            <AppText variant="headline">{item.station}</AppText>
+            <AppText variant="subhead">{item.frequency}</AppText>
           </View>
           {isPrimary ? (
             <Animated.View layout={layoutTransition}>
-              <RadioPrimaryBadge />
+              <Badge
+                label="Primær"
+                backgroundColor={colors.emerald.background}
+                textColor={colors.emerald.foreground}
+              />
             </Animated.View>
           ) : null}
         </View>
-        <AppText variant="secondary">{item.description}</AppText>
+        <AppText variant="caption1">{item.description}</AppText>
       </View>
     </Pressable>
   );
@@ -91,8 +94,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     flex: 1,
-  },
-  frequency: {
-    fontSize: 15,
   },
 });

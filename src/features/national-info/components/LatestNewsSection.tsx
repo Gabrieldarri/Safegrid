@@ -13,8 +13,8 @@ export default function LatestNewsSection({ news }: LatestNewsSectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <AppText variant="heading">Seneste nyt</AppText>
-        <Button variant="text" title="Se tidligere" icon="chevron-right" />
+        <AppText variant="title2">Seneste nyt</AppText>
+        <Button variant="text" title="Se tidligere" icon="arrow-forward" />
       </View>
       <LatestNewsCard news={news} />
     </View>

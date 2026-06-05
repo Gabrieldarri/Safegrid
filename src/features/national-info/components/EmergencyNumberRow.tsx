@@ -68,11 +68,14 @@ export default function EmergencyNumberRow({ item }: EmergencyNumberRowProps) {
       >
         <EmergencyPhoneIcon />
         <View style={styles.content}>
-          <AppText variant="title" style={[styles.number, { color: theme.accent }]}>
+          <AppText
+            variant="headline"
+            style={[styles.number, { color: theme.accent }]}
+          >
             {item.number}
           </AppText>
           <AppText variant="body">{item.title}</AppText>
-          <AppText variant="secondary">{item.subtitle}</AppText>
+          <AppText variant="caption1">{item.subtitle}</AppText>
         </View>
         <MaterialIcons
           name="chevron-right"
