@@ -1,11 +1,10 @@
-import { Pressable, Text, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
-import { text } from '@/themes/text';
 import AppText from './AppText';
 
 function getStatusBadge(mode: ReturnType<typeof useAuth>['connectionMode']) {

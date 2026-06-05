@@ -2,7 +2,6 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  Text,
   type GestureResponderEvent,
   type PressableProps,
 } from 'react-native';
@@ -11,11 +10,10 @@ import { hapticLightPress } from '@/lib/haptics';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
-import { text } from '@/themes/text';
 import AppText from './AppText';
 
 type ButtonVariant = 'default' | 'text';
-type ButtonIcon = 'arrow-forward' | 'add';
+type ButtonIcon = 'arrow-forward' | 'add' | 'expand-less' | 'expand-more';
 
 type ButtonProps = {
   title: string;
@@ -55,7 +53,7 @@ export function Button({
         onPress={handlePress}
         disabled={!onPress || isDisabled}
       >
-        <AppText variant="body" style={styles.textTitle}>
+        <AppText variant="subhead" style={styles.textTitle}>
           {title}
         </AppText>
         {icon && (
@@ -79,7 +77,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
-        <AppText variant="body" style={styles.title}>
+        <AppText variant="subhead" style={styles.title}>
           {title}
         </AppText>
       )}

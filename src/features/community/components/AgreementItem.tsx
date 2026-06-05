@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
@@ -9,33 +9,30 @@ import type { Agreement } from '../types';
 type Props = {
   agreement: Agreement;
   onPress: () => void;
-  onDelete: () => void;
 };
 
-export default function AgreementItem({ agreement, onPress, onDelete }: Props) {
-  function handleDelete() {
-    Alert.alert('Slet aftale', `Er du sikker på at du vil slette "${agreement.title}"?`, [
-      { text: 'Annuller', style: 'cancel' },
-      { text: 'Slet', style: 'destructive', onPress: onDelete },
-    ]);
-  }
-
+export default function AgreementItem({ agreement, onPress }: Props) {
   return (
-    <View style={styles.container}>
-      <Pressable onPress={onPress} style={styles.row}>
-        <View style={styles.icon}>
-          <MaterialIcons name="description" size={20} color={colors.orange.foreground} />
-        </View>
-        <View style={styles.text}>
-          <AppText variant="title">{agreement.title}</AppText>
-          <AppText variant="secondary" numberOfLines={1}>{agreement.content}</AppText>
-        </View>
-        <MaterialIcons name="chevron-right" size={20} color={colors.textMuted} />
-      </Pressable>
-      <Pressable onPress={handleDelete} hitSlop={8} style={styles.deleteButton}>
-        <MaterialIcons name="delete-outline" size={18} color={colors.textMuted} />
-      </Pressable>
-    </View>
+    <Pressable onPress={onPress} style={styles.container}>
+      <View style={styles.icon}>
+        <MaterialIcons
+          name="description"
+          size={20}
+          color={colors.orange.foreground}
+        />
+      </View>
+      <View style={styles.text}>
+        <AppText variant="headline">{agreement.title}</AppText>
+        <AppText variant="caption1" numberOfLines={1}>
+          {agreement.content}
+        </AppText>
+      </View>
+      <MaterialIcons
+        name="chevron-right"
+        size={20}
+        color={colors.textMuted}
+      />
+    </Pressable>
   );
 }
 
@@ -48,13 +45,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingVertical: space.lg,
-    paddingLeft: space.lg,
-    paddingRight: space.md,
-  },
-  row: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingHorizontal: space.lg,
     gap: space.md,
   },
   icon: {
@@ -68,8 +59,5 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: space.xxs,
-  },
-  deleteButton: {
-    paddingLeft: space.md,
   },
 });

@@ -7,7 +7,6 @@ import { space } from '@/themes/space';
 import {
   locationColors,
   locationIcons,
-  type LocationColor,
   type LocationIconName,
 } from '../constants';
 

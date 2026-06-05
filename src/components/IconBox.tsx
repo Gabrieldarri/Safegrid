@@ -1,5 +1,4 @@
-import { ReactElement } from 'react';
-import { cloneElement } from 'react';
+import { ReactElement, cloneElement } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 type IconBoxProps = {

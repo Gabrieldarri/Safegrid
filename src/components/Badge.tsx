@@ -1,5 +1,5 @@
 import { ReactElement, cloneElement } from 'react';
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { space } from '@/themes/space';
 import AppText from './AppText';

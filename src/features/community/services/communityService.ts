@@ -1,6 +1,9 @@
 import { supabase } from '@/clients/supabase';
 import type { Contact, NewContact, Agreement, NewAgreement } from '../types';
 
+export type UpdateContact = NewContact & { id: string };
+export type UpdateAgreement = NewAgreement & { id: string };
+
 async function getCommunityId(userId: string): Promise<string | null> {
   const { data, error } = await supabase
     .from('community_memberships')
@@ -113,6 +116,66 @@ export async function createAgreement(data: NewAgreement): Promise<Agreement> {
     .single();
 
   if (error || !agreement) throw new Error(error?.message ?? 'Kunne ikke oprette aftale');
+  return {
+    id: String(agreement.id),
+    title: agreement.title,
+    content: agreement.content,
+  };
+}
+
+export async function updateContact(data: UpdateContact): Promise<Contact> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) throw new Error('Du skal være logget ind');
+
+  const communityId = await getCommunityId(session.user.id);
+  if (!communityId) throw new Error('Kunne ikke finde dit community');
+
+  const { data: contact, error } = await supabase
+    .from('contacts')
+    .update({
+      name: data.name,
+      role: data.role,
+      phone: data.phone,
+      address: data.address,
+    })
+    .eq('id', data.id)
+    .eq('community_id', communityId)
+    .select('id, name, role, phone, address')
+    .single();
+
+  if (error || !contact) throw new Error(error?.message ?? 'Kunne ikke opdatere kontakt');
+  return {
+    id: String(contact.id),
+    name: contact.name,
+    role: contact.role ?? null,
+    phone: contact.phone ?? null,
+    address: contact.address ?? null,
+  };
+}
+
+export async function updateAgreement(data: UpdateAgreement): Promise<Agreement> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) throw new Error('Du skal være logget ind');
+
+  const communityId = await getCommunityId(session.user.id);
+  if (!communityId) throw new Error('Kunne ikke finde dit community');
+
+  const { data: agreement, error } = await supabase
+    .from('protocols')
+    .update({
+      title: data.title,
+      content: data.content,
+    })
+    .eq('id', data.id)
+    .eq('community_id', communityId)
+    .select('id, title, content')
+    .single();
+
+  if (error || !agreement) throw new Error(error?.message ?? 'Kunne ikke opdatere aftale');
   return {
     id: String(agreement.id),
     title: agreement.title,
