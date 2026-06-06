@@ -78,7 +78,7 @@ export default function CreatePostScreen() {
     return (
       <View style={styles.centered}>
         <ActivityIndicator color={colors.text} />
-        <AppText variant="secondary">Henter opslag...</AppText>
+        <AppText variant="callout">Henter opslag...</AppText>
       </View>
     );
   }
@@ -86,8 +86,8 @@ export default function CreatePostScreen() {
   if (isEdit && postQuery.isError) {
     return (
       <View style={styles.centered}>
-        <AppText variant="heading">Kunne ikke hente opslag</AppText>
-        <AppText variant="secondary">
+        <AppText variant="headline">Kunne ikke hente opslag</AppText>
+        <AppText variant="callout">
           {postQuery.error?.message ?? 'Der skete en fejl'}
         </AppText>
         <Button title="Tilbage" onPress={() => router.back()} size="default" />
@@ -106,12 +106,15 @@ export default function CreatePostScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {isEdit ? (
-          <AppText variant="heading" style={styles.screenTitle}>
+          <AppText variant="title2" style={styles.screenTitle}>
             Rediger opslag
           </AppText>
         ) : null}
 
-        <AppText variant="heading" style={styles.sectionLabel}>
+        <AppText variant="title2" style={styles.sectionLabel}>
+          Nyt opslag
+        </AppText>
+        <AppText variant="subhead" style={styles.sectionLabel}>
           Kategori
         </AppText>
         <View style={styles.tagGrid}>
@@ -134,18 +137,15 @@ export default function CreatePostScreen() {
           })}
         </View>
 
-        <AppText variant="heading" style={styles.sectionLabel}>
-          Beskrivelse
-        </AppText>
         <TextField
-          label=""
+          label="Beskrivelse"
           value={content}
           onChangeText={setContent}
           autoCapitalize="sentences"
         />
 
         {mutation.isError ? (
-          <AppText variant="secondary" color={colors.orange.foreground}>
+          <AppText variant="callout" color={colors.orange.foreground}>
             {mutation.error?.message ?? 'Der skete en fejl'}
           </AppText>
         ) : null}
