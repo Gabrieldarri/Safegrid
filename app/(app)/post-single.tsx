@@ -19,7 +19,7 @@ export default function PostModalScreen() {
     return (
       <View style={styles.container}>
         <ActivityIndicator color={colors.text} />
-        <AppText variant="secondary">Henter opslag...</AppText>
+        <AppText variant="callout">Henter opslag...</AppText>
       </View>
     );
   }
@@ -27,8 +27,8 @@ export default function PostModalScreen() {
   if (!post) {
     return (
       <View style={styles.container}>
-        <AppText variant="heading2">Opslag ikke fundet</AppText>
-        <AppText variant="secondary">
+        <AppText variant="headline">Opslag ikke fundet</AppText>
+        <AppText variant="callout">
           Det opslag du leder efter findes ikke længere.
         </AppText>
       </View>
@@ -44,9 +44,9 @@ export default function PostModalScreen() {
             backgroundColor={colors.orange.background}
             textColor={colors.orange.foreground}
           />
-          <AppText variant="secondary">{post.timestamp}</AppText>
+          <AppText variant="caption1">{post.timestamp}</AppText>
         </View>
-        <AppText variant="title" style={styles.title}>
+        <AppText variant="title2" style={styles.title}>
           {post.userFullName}
         </AppText>
         <AppText variant="body" style={styles.content}>
