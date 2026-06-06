@@ -34,8 +34,8 @@ export default function GuideItem({
           />
         </View>
         <View style={styles.text}>
-          <AppText variant="title">{guide.title}</AppText>
-          <AppText variant="secondary" numberOfLines={1}>
+          <AppText variant="headline">{guide.title}</AppText>
+          <AppText variant="caption1" numberOfLines={1}>
             {guide.description}
           </AppText>
         </View>

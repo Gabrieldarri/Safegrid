@@ -14,13 +14,15 @@ import type { GuideCategory } from '@/features/guides/types';
 
 export default function GuidesScreen() {
   const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<GuideCategory | null>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<GuideCategory | null>(null);
   const { isBookmarked, toggleBookmark } = useBookmarks();
 
   const bookmarkedGuides = guides.filter((g) => isBookmarked(g.id));
 
   const filteredGuides = guides.filter((g) => {
-    const matchesCategory = !selectedCategory || g.category === selectedCategory;
+    const matchesCategory =
+      !selectedCategory || g.category === selectedCategory;
     const matchesQuery =
       !query ||
       g.title.toLowerCase().includes(query.toLowerCase()) ||
@@ -48,11 +50,14 @@ export default function GuidesScreen() {
           />
         </View>
 
-        <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
+        <CategoryFilter
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+        />
 
         {!query && bookmarkedGuides.length > 0 && (
           <View style={styles.section}>
-            <AppText variant="heading">Bogmærker</AppText>
+            <AppText variant="title2">Bogmærker</AppText>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -70,7 +75,7 @@ export default function GuidesScreen() {
         )}
 
         <View style={styles.section}>
-          <AppText variant="heading">
+          <AppText variant="title2">
             {selectedCategory ? 'Guides' : 'Alle guides'}
           </AppText>
           <View style={styles.list}>
@@ -84,7 +89,9 @@ export default function GuidesScreen() {
               />
             ))}
             {filteredGuides.length === 0 && (
-              <AppText variant="secondary">Ingen guides matcher din søgning.</AppText>
+              <AppText variant="callout">
+                Ingen guides matcher din søgning.
+              </AppText>
             )}
           </View>
         </View>
@@ -109,9 +116,9 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   bookmarksRow: {
-    gap: space.sm,
+    gap: space.md,
   },
   list: {
-    gap: space.sm,
+    gap: space.md,
   },
 });
