@@ -17,7 +17,9 @@ export default function PostsEmptyStateCard({
   return (
     <Card style={[styles.card, style]}>
       <AppText variant="headline">{title}</AppText>
-      <AppText variant="callout">{message}</AppText>
+      <AppText style={styles.message} variant="callout">
+        {message}
+      </AppText>
     </Card>
   );
 }
@@ -28,5 +30,9 @@ const styles = StyleSheet.create({
     gap: space.xs,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  message: {
+    maxWidth: '80%',
+    textAlign: 'center',
   },
 });

@@ -11,6 +11,7 @@ import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import Card from '@/components/Card';
 import Badge from '@/components/Badge';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type PostItemProps = {
   badge: string;
@@ -40,13 +41,24 @@ export default function PostItem({
           />
           <AppText variant="caption1">{timestamp}</AppText>
         </View>
-        <AppText variant="title3" numberOfLines={1}>
+        <AppText variant="headline" numberOfLines={1}>
           {userFullName}
         </AppText>
         <View style={styles.content}>
-          <AppText variant="body">{content}</AppText>
+          <AppText variant="subhead">
+            {content.length > 100
+              ? content.slice(0, 100).replace(/\s\S*$/, '') + '...'
+              : content}
+          </AppText>
         </View>
         <View style={styles.footer}>
+          <LinearGradient
+            colors={['#18181B00', colors.foreground]}
+            style={styles.gradient}
+            locations={[0, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 0.5 }}
+          />
           <MaterialIcons
             name="chevron-right"
             style={styles.footerIcon}
@@ -71,6 +83,7 @@ const styles = StyleSheet.create({
   },
   content: {
     marginVertical: space.sm,
+    minHeight: 40,
   },
   footer: {
     marginTop: 'auto',
@@ -80,5 +93,12 @@ const styles = StyleSheet.create({
   },
   footerIcon: {
     transform: [{ rotate: '90deg' }],
+  },
+  gradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 50,
   },
 });
