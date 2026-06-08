@@ -16,11 +16,6 @@ type TextVariant =
   | 'footnote'
   | 'caption1'
   | 'caption2';
-// legacy aliases
-//   | 'title'
-//   | 'heading'
-//   | 'heading2'
-//   | 'secondary';
 
 type AppTextProps = TextProps & {
   children: ReactNode;
@@ -97,33 +92,6 @@ const variantStyles: Record<TextVariant, TextStyle> = {
     lineHeight: 13,
     color: colors.textMuted,
   },
-  // Legacy aliases mapped to nearest HIG equivalents
-  //   title: {
-  //     fontFamily: text.family.semiBold,
-  //     fontSize: 20,
-  //     lineHeight: 25,
-  //     color: colors.text,
-  //   },
-  //   heading: {
-  //     fontFamily: text.family.semiBold,
-  //     fontSize: 17,
-  //     lineHeight: 22,
-  //     letterSpacing: 0.574,
-  //     textTransform: 'uppercase',
-  //     color: colors.text,
-  //   },
-  //   heading2: {
-  //     fontFamily: text.family.semiBold,
-  //     fontSize: 17,
-  //     lineHeight: 22,
-  //     color: colors.text,
-  //   },
-  //   secondary: {
-  //     fontFamily: text.family.regular,
-  //     fontSize: 13,
-  //     lineHeight: 18,
-  //     color: colors.textMuted,
-  //   },
 };
 
 export default function AppText({
