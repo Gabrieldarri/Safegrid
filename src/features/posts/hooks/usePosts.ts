@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from '@legendapp/state/react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { postTags } from '@/features/posts/constants';
-import {
-  deletePost,
-  getPosts,
-  type PostsResponse,
-} from '@/features/posts/services/postsService';
+import { postsMutationKeys } from '@/features/posts/mutations';
+import { getPosts$ } from '@/features/posts/state/postsObservables';
 
 type UsePostsOptions = {
   amount?: number;
@@ -15,63 +14,45 @@ const ALL_TAGS = ['Alle', ...postTags] as const;
 
 export function usePosts(options?: UsePostsOptions) {
   const queryClient = useQueryClient();
+  const { session } = useAuth();
+  const userId = session?.user?.id;
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const allPosts = useSelector(() =>
+    userId ? getPosts$(userId).data.get() : [],
+  );
+  const isLoadedLocal = useSelector(() =>
+    userId ? getPosts$(userId).state.isLoadedLocal.get() : false,
+  );
 
   const filterTag = selectedTag === 'Alle' ? null : selectedTag;
-  const queryKey = ['posts', filterTag, options?.amount ?? null] as const;
 
-  const query = useQuery({
-    queryKey,
-    queryFn: () => getPosts({ tag: filterTag }, options?.amount),
-  });
-
-  const posts = useMemo(
-    () => query.data?.posts ?? [],
-    [query.data],
-  );
+  const posts = useMemo(() => {
+    const source = allPosts ?? [];
+    const filtered = filterTag
+      ? source.filter((post) => post.tag === filterTag)
+      : source;
+    return options?.amount !== undefined
+      ? filtered.slice(0, options.amount)
+      : filtered;
+  }, [allPosts, filterTag, options?.amount]);
 
   const handleTagPress = (tag: string) => {
     setSelectedTag((current) => (current === tag ? null : tag));
   };
 
-  const deleteMutation = useMutation({
-    mutationFn: async (postId: string) => {
-      const { error } = await deletePost(postId);
-
-      if (error) {
-        throw error;
-      }
-
-      return postId;
-    },
-    onMutate: async (postId) => {
-      await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<PostsResponse>(queryKey);
-
-      queryClient.setQueryData<PostsResponse>(queryKey, (current) => {
-        if (!current) {
-          return current;
-        }
-
-        return {
-          ...current,
-          posts: current.posts.filter((post) => post.id !== postId),
-        };
-      });
-
-      return { previous };
-    },
-    onError: (error, _postId, context) => {
-      console.error('[posts] Kunne ikke slette opslag:', error);
-
-      if (context?.previous) {
-        queryClient.setQueryData(queryKey, context.previous);
-      }
-    },
+  const deleteMutation = useMutation<string, Error, string>({
+    mutationKey: postsMutationKeys.deletePost,
   });
 
   const refreshPosts = async () => {
-    await query.refetch();
+    setIsRefreshing(true);
+    try {
+      await queryClient.invalidateQueries({ queryKey: ['posts'] });
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   return {
@@ -80,8 +61,8 @@ export function usePosts(options?: UsePostsOptions) {
     selectedTag,
     setSelectedTag,
     handleTagPress,
-    isLoading: query.isLoading,
-    isRefreshing: query.isRefetching && !query.isLoading,
+    isLoading: !!userId && !isLoadedLocal,
+    isRefreshing,
     refreshPosts,
     handleDeletePost: (postId: string) => deleteMutation.mutate(postId),
     deletingPostId: deleteMutation.variables ?? null,

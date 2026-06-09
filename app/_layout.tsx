@@ -1,7 +1,8 @@
 import '@/features/auth/state/initPersist';
-import '@/clients/onlineManager';
+import '@/clients/connectivityConfig';
 import '@/features/community/mutations';
 import '@/features/map/mutations';
+import '@/features/posts/mutations';
 import { onlineManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';

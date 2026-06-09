@@ -1,28 +1,26 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updatePost } from '@/features/posts/services/postsService';
-
-type UpdatePostInput = {
-  postId: string;
-  content: string;
-  content_type: string;
-};
+import { useMutation } from '@tanstack/react-query';
+import {
+  postsMutationKeys,
+  type UpdatePostInput,
+} from '@/features/posts/mutations';
+import type { Post } from '@/features/posts/types/postType';
 
 type UseUpdatePostOptions = {
   onSuccess?: () => void;
 };
 
 export function useUpdatePost(options?: UseUpdatePostOptions) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ postId, content, content_type }: UpdatePostInput) =>
-      updatePost(postId, { content, content_type }),
-    onSuccess: async (_data, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ['posts'] });
-      await queryClient.invalidateQueries({
-        queryKey: ['post', variables.postId],
-      });
-      options?.onSuccess?.();
-    },
+  const mutation = useMutation<Post, Error, UpdatePostInput>({
+    mutationKey: postsMutationKeys.updatePost,
   });
+
+  return {
+    ...mutation,
+    mutate: (data: UpdatePostInput) => {
+      mutation.mutate(data);
+      // onSuccess waits for the server, so it won't fire while offline. Run
+      // after the synchronous optimistic onMutate in setMutationDefaults instead.
+      queueMicrotask(() => options?.onSuccess?.());
+    },
+  };
 }

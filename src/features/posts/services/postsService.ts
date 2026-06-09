@@ -21,7 +21,7 @@ type PostAuthor = {
   is_anonymous: boolean | null;
 };
 
-function formatTimestamp(iso: string | null): string {
+export function formatTimestamp(iso: string | null): string {
   if (!iso) return '';
   const date = new Date(iso);
   return date.toLocaleDateString('da-DK', {

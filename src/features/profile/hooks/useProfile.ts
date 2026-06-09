@@ -2,19 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import {
+  fallbackDisplayName,
   getProfileByUserId,
   type ProfileRow,
   upsertProfileAnonymous,
 } from '@/features/profile/services/profile';
-
-function fallbackDisplayName(email: string, fullName?: string) {
-  if (fullName && fullName.trim().length > 0) {
-    return fullName;
-  }
-
-  const prefix = email.split('@')[0];
-  return prefix || 'Bruger';
-}
 
 export function useProfile() {
   const queryClient = useQueryClient();

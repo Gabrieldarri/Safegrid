@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
 import { when } from '@legendapp/state';
 import { getSupabaseAuthStorageKeys, supabase } from '@/clients/supabase';
 import {
@@ -12,11 +11,7 @@ import {
   createPasswordVerifier,
   normalizeEmail,
 } from '@/features/auth/lib/offlineVerifier';
-import {
-  auth$,
-  authSession$,
-  type ConnectionMode,
-} from '@/features/auth/state/auth$';
+import { auth$, authSession$ } from '@/features/auth/state/auth$';
 
 const OFFLINE_NO_PROFILE_ERROR =
   'Du kan ikke logge ind offline på denne enhed. Log ind online mindst én gang.';
@@ -33,17 +28,6 @@ function setRuntimeSession(session: Session | null) {
   authSession$.session.set(session);
 }
 
-function getConnectionMode(
-  isConnected: boolean | null,
-  isInternetReachable?: boolean | null,
-): ConnectionMode {
-  if (isConnected === null) {
-    return 'unknown';
-  }
-
-  return isConnected && isInternetReachable !== false ? 'online' : 'offline';
-}
-
 async function waitForPersistedAuth() {
   if (auth$.state.isLoadedLocal.get()) {
     return;
@@ -52,28 +36,12 @@ async function waitForPersistedAuth() {
   await when(() => auth$.state.isLoadedLocal.get());
 }
 
-function subscribeToConnectionMode() {
-  const applyMode = (state: {
-    isConnected: boolean | null;
-    isInternetReachable: boolean | null;
-  }) => {
-    authSession$.connectionMode.set(
-      getConnectionMode(state.isConnected, state.isInternetReachable),
-    );
-  };
-
-  void NetInfo.fetch().then(applyMode);
-  return NetInfo.addEventListener(applyMode);
-}
-
 export async function initAuth(): Promise<AuthUnsubscribe> {
   authSession$.isLoading.set(true);
 
   let authSubscription: { unsubscribe: () => void } | undefined;
-  let unsubscribeNetInfo: (() => void) | undefined;
 
   try {
-    authSession$.connectionMode.set('unknown');
     await waitForPersistedAuth();
 
     const {
@@ -87,8 +55,6 @@ export async function initAuth(): Promise<AuthUnsubscribe> {
       data: { session },
     } = await supabase.auth.getSession();
     setRuntimeSession(session);
-
-    unsubscribeNetInfo = subscribeToConnectionMode();
   } catch (error) {
     console.error('[auth] initAuth failed:', error);
     setRuntimeSession(null);
@@ -98,7 +64,6 @@ export async function initAuth(): Promise<AuthUnsubscribe> {
 
   return () => {
     authSubscription?.unsubscribe();
-    unsubscribeNetInfo?.();
   };
 }
 
