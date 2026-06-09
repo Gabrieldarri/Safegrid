@@ -5,6 +5,13 @@ import { evictPersistedObservable } from '@/lib/clearPersistedObservable';
 import { getLocations } from '../services/locationsService';
 import type { Location } from '../types/locationType';
 
+export function locationsQueryOptions(userId: string) {
+  return {
+    queryKey: ['locations', userId] as const,
+    queryFn: async () => ({ data: await getLocations() }),
+  };
+}
+
 /**
  * Per-user persisted observable that bridges the existing Supabase locations
  * read through React Query (so invalidateQueries still drives refetch) while
@@ -25,10 +32,7 @@ function createLocations(userId: string) {
       remote: { readonly: true },
       pluginRemote: persistPluginQuery({
         queryClient,
-        query: {
-          queryKey: ['locations', userId],
-          queryFn: async () => ({ data: await getLocations() }),
-        },
+        query: locationsQueryOptions(userId),
       }),
     },
   );

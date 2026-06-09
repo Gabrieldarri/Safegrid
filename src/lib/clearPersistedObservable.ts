@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 /**
 Legend-State stores two AsyncStorage entries per persisted observable, not one.
 
-* Data key — e.g. contacts-${userId} — the payload ({ data: [...] }). This is the observer we intitialize
+* Data key — e.g. contacts-${userId} — the payload ({ data: [...] }). This is the observable we intitialize
 * Metadata key — same name + __m — e.g. contacts-${userId}__m — Legend-State’s sync metadata (dateModified, pending changes, etc.). Legend-State will automatically create this key and update when the data changes.
  */
 const METADATA_SUFFIX = '__m';

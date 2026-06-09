@@ -32,12 +32,11 @@ export function bindLastFetchedAt(queryClient: QueryClient) {
   });
 
   queryClient.getMutationCache().subscribe((event) => {
-    if (event.type !== 'updated') return;
+    if (event.type !== 'updated' || event.action.type !== 'success') return;
 
-    const { status, submittedAt } = event.mutation.state;
-    if (status === 'success' && submittedAt) {
-      touch(submittedAt);
-    }
+    // Use the success transition time, not `submittedAt` — paused offline
+    // mutations keep the original submit time even when the server confirms later.
+    touch(Date.now());
   });
 }
 
