@@ -10,10 +10,8 @@ import {
 } from '@/features/posts/services/postsService';
 import { getPosts$ } from '@/features/posts/state/postsObservables';
 import type { Post } from '@/features/posts/types/postType';
-import {
-  fallbackDisplayName,
-  type ProfileRow,
-} from '@/features/profile/services/profile';
+import { fallbackDisplayName } from '@/features/profile/services/profile';
+import { getProfile$ } from '@/features/profile/state/profileObservables';
 import { postsMutationKeys } from './keys';
 
 export type CreatePostInput = { content: string; content_type: string };
@@ -34,16 +32,13 @@ function tagLabel(contentType: string): string {
 /**
  * Resolve the author label for an optimistically created post the same way the
  * server-mapped list does: 'Anonym' when the profile is anonymous, otherwise the
- * profile name, falling back to the session's name/email. Reads the profile from
- * the React Query cache (`['profile', userId]`, populated by useProfile) so it
- * works offline.
+ * profile name, falling back to the session's name/email. Reads from the
+ * persisted profile observable so it works offline (the React Query cache may be
+ * empty on a cold start).
  */
 function currentAuthorName(userId: string): string {
   const user = authSession$.session.peek()?.user;
-  const profile = queryClient.getQueryData<ProfileRow | null>([
-    'profile',
-    userId,
-  ]);
+  const profile = getProfile$(userId).data.peek();
 
   if (profile?.is_anonymous) {
     return 'Anonym';

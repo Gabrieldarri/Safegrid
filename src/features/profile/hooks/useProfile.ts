@@ -1,15 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useSelector } from '@legendapp/state/react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import {
+  coalescePendingProfileToggleMutations,
+  profileMutationKeys,
+  type ToggleAnonymousInput,
+} from '@/features/profile/mutations';
+import {
   fallbackDisplayName,
-  getProfileByUserId,
   type ProfileRow,
-  upsertProfileAnonymous,
 } from '@/features/profile/services/profile';
+import { getProfile$ } from '@/features/profile/state/profileObservables';
 
 export function useProfile() {
-  const queryClient = useQueryClient();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const email = session?.user.email ?? '';
@@ -17,105 +20,34 @@ export function useProfile() {
     | string
     | undefined;
 
-  const profileQuery = useQuery({
-    queryKey: ['profile', userId],
-    enabled: !!userId,
-    queryFn: async () => {
-      const { data, error } = await getProfileByUserId(userId!);
-
-      if (error) {
-        throw error;
-      }
-
-      return data;
-    },
-  });
-
-  const [isAnonymous, setIsAnonymous] = useState(false);
-
-  useEffect(() => {
-    if (profileQuery.data?.is_anonymous === null || profileQuery.data?.is_anonymous === undefined) {
-      return;
-    }
-
-    setIsAnonymous(profileQuery.data.is_anonymous);
-  }, [profileQuery.data?.is_anonymous]);
-
-  const toggleMutation = useMutation({
-    mutationFn: async (nextValue: boolean) => {
-      if (!userId) {
-        throw new Error('No authenticated user found.');
-      }
-
-      const { data, error } = await upsertProfileAnonymous({
-        userId,
-        isAnonymous: nextValue,
-        fallbackName: fallbackDisplayName(email, metadataName),
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      return data;
-    },
-    onMutate: async (nextValue) => {
-      await queryClient.cancelQueries({ queryKey: ['profile', userId] });
-
-      const previousProfile = queryClient.getQueryData<ProfileRow | null>([
-        'profile',
-        userId,
-      ]);
-      const previousValue = isAnonymous;
-      setIsAnonymous(nextValue);
-
-      queryClient.setQueryData<ProfileRow | null>(['profile', userId], (current) => {
-        if (!current || !userId) {
-          return current;
-        }
-
-        return {
-          ...current,
-          is_anonymous: nextValue,
-        };
-      });
-
-      return { previousValue, previousProfile };
-    },
-    onError: (error, _nextValue, context) => {
-      console.error('[profile] Failed to update is_anonymous:', error);
-      setIsAnonymous(context?.previousValue ?? false);
-
-      if (context?.previousProfile !== undefined) {
-        queryClient.setQueryData<ProfileRow | null>(
-          ['profile', userId],
-          context.previousProfile,
-        );
-      }
-    },
-    onSuccess: (data) => {
-      if (data?.is_anonymous === null || data?.is_anonymous === undefined) {
-        return;
-      }
-
-      setIsAnonymous(data.is_anonymous);
-      queryClient.setQueryData<ProfileRow | null>(['profile', userId], data);
-    },
-  });
-
-  const displayName = useMemo(
-    () =>
-      profileQuery.data?.name?.trim() ||
-      fallbackDisplayName(email, metadataName),
-    [email, metadataName, profileQuery.data?.name],
+  const profile = useSelector(() =>
+    userId ? getProfile$(userId).data.get() : null,
+  );
+  const isLoadedLocal = useSelector(() =>
+    userId ? getProfile$(userId).state.isLoadedLocal.get() : false,
   );
 
-  const toggleAnonymous = () => {
-    if (toggleMutation.isPending || !userId) {
-      return;
-    }
+  const toggleMutation = useMutation<
+    ProfileRow | null,
+    Error,
+    ToggleAnonymousInput
+  >({
+    mutationKey: profileMutationKeys.toggleAnonymous,
+    scope: { id: 'profile-toggle' },
+  });
 
-    toggleMutation.mutate(!isAnonymous);
+  const isAnonymous = profile?.is_anonymous ?? false;
+  const displayName =
+    profile?.name?.trim() || fallbackDisplayName(email, metadataName);
+
+  const toggleAnonymous = () => {
+    if (!userId) return;
+    // Block only while a request is actively in flight (online). When paused
+    // offline, coalesce replaces the queued write instead of stacking another.
+    if (toggleMutation.isPending && !toggleMutation.isPaused) return;
+
+    coalescePendingProfileToggleMutations();
+    toggleMutation.mutate({ isAnonymous: !isAnonymous });
   };
 
   return {
@@ -123,7 +55,7 @@ export function useProfile() {
     email,
     isAnonymous,
     isSavingAnonymous: toggleMutation.isPending,
-    isProfileLoading: profileQuery.isLoading,
+    isProfileLoading: !!userId && !isLoadedLocal,
     toggleAnonymous,
   };
 }
