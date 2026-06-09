@@ -19,11 +19,12 @@ import { useDeleteAgreement } from '@/features/community/hooks/useDeleteAgreemen
 import SwipeableContactCard from '@/features/community/components/SwipeableContactCard';
 import SwipeableAgreementItem from '@/features/community/components/SwipeableAgreementItem';
 import { Button } from '@/components/Button';
+import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 
 const MAX_VISIBLE_CONTACTS = 5;
 
 export default function CommunityScreen() {
-  const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
+  const { contacts, isLoading: contactsLoading } = useContacts();
   const { agreements, isLoading: agreementsLoading } = useAgreements();
   const deleteContact = useDeleteContact({
     onError: (e) => Alert.alert('Fejl', e.message),
@@ -146,12 +147,7 @@ export default function CommunityScreen() {
           </View>
         </View>
 
-        {lastUpdated ? (
-          <View style={styles.footer}>
-            <AppText variant="caption1">Senest opdateret:</AppText>
-            <AppText variant="caption1">{lastUpdated}</AppText>
-          </View>
-        ) : null}
+        <LastUpdatedFooter style={styles.footer} />
       </ScrollView>
     </View>
   );

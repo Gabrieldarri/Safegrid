@@ -10,6 +10,7 @@ import NavCard from '@/components/NavCard';
 import { usePosts } from '@/features/posts/hooks/usePosts';
 import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
 import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
+import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 
 const navigationItems: NavCardItem[] = [
   {
@@ -123,10 +124,7 @@ export default function HomeScreen() {
             contentContainerStyle={styles.navigationList}
           />
         </View>
-        <View style={styles.footer}>
-          <AppText variant="caption1">Senest opdateret:</AppText>
-          <AppText variant="caption1">5 maj, 2026 - 16:30</AppText>
-        </View>
+        <LastUpdatedFooter style={styles.footer} />
       </ScrollView>
     </View>
   );

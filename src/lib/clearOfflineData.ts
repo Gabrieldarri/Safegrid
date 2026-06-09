@@ -1,3 +1,4 @@
+import { resetLastFetchedAt } from '@/state/lastFetchedAt';
 import { queryClient } from '@/clients/queryClient';
 import { queryPersister } from '@/clients/queryPersister';
 import { clearCommunityObservables } from '@/features/community/state/communityObservables';
@@ -21,4 +22,5 @@ export async function clearOfflineDataForUser(userId: string) {
 export async function clearAppQueryCaches() {
   queryClient.clear();
   await queryPersister.removeClient();
+  resetLastFetchedAt();
 }

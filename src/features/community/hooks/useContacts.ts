@@ -12,22 +12,8 @@ export function useContacts() {
   const isLoadedLocal = useSelector(() =>
     userId ? getContacts$(userId).state.isLoadedLocal.get() : false,
   );
-  const dateModified = useSelector(() =>
-    userId ? getContacts$(userId).state.dateModified.get() : undefined,
-  );
-
-  const lastUpdated = dateModified
-    ? new Date(dateModified).toLocaleString('da-DK', {
-        day: 'numeric',
-        month: 'long',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : null;
-
   return {
     contacts: contacts ?? [],
     isLoading: !!userId && !isLoadedLocal,
-    lastUpdated,
   };
 }

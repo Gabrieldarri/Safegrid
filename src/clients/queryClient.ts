@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { bindLastFetchedAt } from '@/state/lastFetchedAt';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,3 +14,5 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+bindLastFetchedAt(queryClient);
