@@ -8,7 +8,6 @@ const HEALTH_URL = `${supabaseUrl}/auth/v1/health`;
 const PING_TIMEOUT_MS = 8 * 1000;
 const POLL_INTERVAL_MS = 6 * 1000;
 
-let lastConnected: boolean | null = null;
 let checking = false;
 
 async function backendReachable(): Promise<boolean> {
@@ -39,10 +38,6 @@ async function refreshConnectivity() {
   if (checking) return;
   checking = true;
   try {
-    if (lastConnected === false) {
-      applyOnline(false);
-      return;
-    }
     applyOnline(await backendReachable());
   } finally {
     checking = false;
@@ -50,13 +45,20 @@ async function refreshConnectivity() {
 }
 
 NetInfo.addEventListener((state) => {
-  lastConnected = state.isConnected;
-  void refreshConnectivity();
+  if (state.isConnected === false) {
+    // Apply offline immediately — don't wait for a ping or the checking guard.
+    applyOnline(false);
+  } else {
+    void refreshConnectivity();
+  }
 });
 
 void NetInfo.fetch().then((state) => {
-  lastConnected = state.isConnected;
-  void refreshConnectivity();
+  if (state.isConnected === false) {
+    applyOnline(false);
+  } else {
+    void refreshConnectivity();
+  }
 });
 
 // Poll in both states: NetInfo's `isConnected` doesn't change when the network
