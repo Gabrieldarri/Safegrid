@@ -17,6 +17,8 @@ export const locationColors: LocationColor[] = [
   { key: 'purple', foreground: '#AD46FF', background: '#59168B' },
 ];
 
+export type LocationColorKey = (typeof locationColors)[number]['key'];
+
 export type LocationIcon = {
   name: LocationIconName;
   label: string;
