@@ -1,6 +1,7 @@
 import {
   ActivityIndicator,
   Alert,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -20,6 +21,10 @@ import SwipeableContactCard from '@/features/community/components/SwipeableConta
 import SwipeableAgreementItem from '@/features/community/components/SwipeableAgreementItem';
 import { Button } from '@/components/Button';
 import LastUpdatedFooter from '@/components/LastUpdatedFooter';
+import {
+  COMMUNITY_QUERY_ROOTS,
+  useRefreshAppData,
+} from '@/hooks/useRefreshAppData';
 
 const MAX_VISIBLE_CONTACTS = 5;
 
@@ -35,6 +40,7 @@ export default function CommunityScreen() {
   const [showAllContacts, setShowAllContacts] = useState(false);
   const [openContactId, setOpenContactId] = useState<string | null>(null);
   const [openAgreementId, setOpenAgreementId] = useState<string | null>(null);
+  const { isRefreshing, refresh } = useRefreshAppData(COMMUNITY_QUERY_ROOTS);
 
   const visibleContacts = showAllContacts
     ? contacts
@@ -55,6 +61,13 @@ export default function CommunityScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={colors.textMuted}
+          />
+        }
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
