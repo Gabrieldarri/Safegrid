@@ -2,28 +2,35 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  Text,
   type GestureResponderEvent,
   type PressableProps,
 } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { hapticLightPress } from '@/lib/haptics';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
-import { text } from '@/themes/text';
+import AppText from './AppText';
+
+type ButtonVariant = 'default' | 'text';
+type ButtonIcon = 'arrow-forward' | 'add' | 'expand-less' | 'expand-more';
 
 type ButtonProps = {
   title: string;
-  onPress: PressableProps['onPress'];
+  onPress?: PressableProps['onPress'];
+  variant?: ButtonVariant;
+  icon?: ButtonIcon;
   loading?: boolean;
   disabled?: boolean;
   hapticOnPress?: boolean;
-  size?: 'default' | 'big';
+  size?: 'default' | 'big' | 'text';
 };
 
 export function Button({
   title,
   onPress,
+  variant = 'default',
+  icon,
   loading,
   disabled,
   hapticOnPress = true,
@@ -37,6 +44,23 @@ export function Button({
     }
 
     onPress?.(event);
+  }
+
+  if (variant === 'text') {
+    return (
+      <Pressable
+        style={styles.textButton}
+        onPress={handlePress}
+        disabled={!onPress || isDisabled}
+      >
+        <AppText variant="subhead" style={styles.textTitle}>
+          {title}
+        </AppText>
+        {icon && (
+          <MaterialIcons name={icon} size={18} color={colors.textMuted} />
+        )}
+      </Pressable>
+    );
   }
 
   return (
@@ -53,7 +77,9 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
-        <Text style={styles.title}>{title}</Text>
+        <AppText variant="subhead" style={styles.title}>
+          {title}
+        </AppText>
       )}
     </Pressable>
   );
@@ -83,10 +109,14 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   title: {
-    fontFamily: text.family.medium,
-    fontSize: text.size.sm,
-    lineHeight: text.lineHeight.sm,
     color: colors.text,
-    letterSpacing: 0.57,
+  },
+  textButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  textTitle: {
+    color: colors.textMuted,
   },
 });

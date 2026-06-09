@@ -36,7 +36,29 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="contact-edit"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.9],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <Stack.Screen
         name="agreement-add"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.75],
+          sheetInitialDetentIndex: 0,
+          sheetGrabberVisible: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <Stack.Screen
+        name="agreement-edit"
         options={{
           presentation: 'formSheet',
           headerShown: false,

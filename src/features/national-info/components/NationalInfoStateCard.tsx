@@ -21,8 +21,8 @@ export default function NationalInfoStateCard({
 }: NationalInfoStateCardProps) {
   return (
     <Card style={[styles.card, style]}>
-      <AppText variant="heading2">{title}</AppText>
-      <AppText variant="secondary" style={styles.message}>
+      <AppText variant="headline">{title}</AppText>
+      <AppText variant="callout" style={styles.message}>
         {message}
       </AppText>
       {onRetry ? <Button title={retryLabel} onPress={onRetry} /> : null}

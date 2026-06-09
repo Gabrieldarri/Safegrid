@@ -1,8 +1,13 @@
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { router } from 'expo-router';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppText from '@/components/AppText';
 import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
@@ -11,17 +16,24 @@ import { useContacts } from '@/features/community/hooks/useContacts';
 import { useAgreements } from '@/features/community/hooks/useAgreements';
 import { useDeleteContact } from '@/features/community/hooks/useDeleteContact';
 import { useDeleteAgreement } from '@/features/community/hooks/useDeleteAgreement';
-import ContactCard from '@/features/community/components/ContactCard';
-import AgreementItem from '@/features/community/components/AgreementItem';
+import SwipeableContactCard from '@/features/community/components/SwipeableContactCard';
+import SwipeableAgreementItem from '@/features/community/components/SwipeableAgreementItem';
+import { Button } from '@/components/Button';
 
 const MAX_VISIBLE_CONTACTS = 5;
 
 export default function CommunityScreen() {
   const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
   const { agreements, isLoading: agreementsLoading } = useAgreements();
-  const deleteContact = useDeleteContact({ onError: (e) => Alert.alert('Fejl', e.message) });
-  const deleteAgreement = useDeleteAgreement({ onError: (e) => Alert.alert('Fejl', e.message) });
+  const deleteContact = useDeleteContact({
+    onError: (e) => Alert.alert('Fejl', e.message),
+  });
+  const deleteAgreement = useDeleteAgreement({
+    onError: (e) => Alert.alert('Fejl', e.message),
+  });
   const [showAllContacts, setShowAllContacts] = useState(false);
+  const [openContactId, setOpenContactId] = useState<string | null>(null);
+  const [openAgreementId, setOpenAgreementId] = useState<string | null>(null);
 
   const visibleContacts = showAllContacts
     ? contacts
@@ -45,64 +57,90 @@ export default function CommunityScreen() {
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <AppText variant="heading">Kontaktpersoner</AppText>
-            <Pressable onPress={() => router.push('/community/contact-add')} style={styles.addButton}>
-              <MaterialIcons name="add" size={16} color={colors.emerald.foreground} />
-              <AppText variant="secondary" style={styles.addButtonText}>
-                Tilføj person
-              </AppText>
-            </Pressable>
+            <AppText variant="title2">Kontaktpersoner</AppText>
+            <Button
+              variant="text"
+              title="Tilføj person"
+              icon="add"
+              onPress={() => router.push('/community/contact-add')}
+            />
           </View>
 
           <View style={styles.list}>
             {visibleContacts.map((contact) => (
-              <ContactCard
+              <SwipeableContactCard
                 key={contact.id}
                 contact={contact}
+                onEdit={() =>
+                  router.push({
+                    pathname: '/community/contact-edit',
+                    params: {
+                      id: contact.id,
+                      name: contact.name,
+                      role: contact.role ?? '',
+                      phone: contact.phone ?? '',
+                      address: contact.address ?? '',
+                    },
+                  })
+                }
                 onDelete={() => deleteContact.mutate(contact.id)}
+                isOpen={openContactId === contact.id}
+                onRequestOpen={setOpenContactId}
+                onRequestClose={() => setOpenContactId(null)}
               />
             ))}
           </View>
 
           {contacts.length > MAX_VISIBLE_CONTACTS && (
-            <Pressable
-              onPress={() => setShowAllContacts(!showAllContacts)}
-              style={styles.showMoreButton}
-            >
-              <AppText variant="secondary" style={styles.showMoreText}>
-                {showAllContacts ? 'Vis færre' : `Vis ${hiddenCount} flere`}
-              </AppText>
-              <MaterialIcons
-                name={showAllContacts ? 'expand-less' : 'expand-more'}
-                size={16}
-                color={colors.emerald.foreground}
+            <View style={styles.showMoreButton}>
+              <Button
+                variant="text"
+                title={showAllContacts ? 'Vis færre' : `Vis ${hiddenCount} flere`}
+                icon={showAllContacts ? 'expand-less' : 'expand-more'}
+                onPress={() => setShowAllContacts(!showAllContacts)}
               />
-            </Pressable>
+            </View>
           )}
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <AppText variant="heading">Aftaler</AppText>
-            <Pressable onPress={() => router.push('/community/agreement-add')} style={styles.addButton}>
-              <MaterialIcons name="add" size={16} color={colors.emerald.foreground} />
-              <AppText variant="secondary" style={styles.addButtonText}>
-                Tilføj aftale
-              </AppText>
-            </Pressable>
+            <AppText variant="title2">Aftaler</AppText>
+            <Button
+              variant="text"
+              title="Tilføj aftale"
+              icon="add"
+              onPress={() => router.push('/community/agreement-add')}
+            />
           </View>
           <View style={styles.list}>
             {agreements.map((agreement) => (
-              <AgreementItem
+              <SwipeableAgreementItem
                 key={agreement.id}
                 agreement={agreement}
                 onPress={() =>
                   router.push({
                     pathname: '/community/agreement-view',
-                    params: { title: agreement.title, content: agreement.content },
+                    params: {
+                      title: agreement.title,
+                      content: agreement.content,
+                    },
+                  })
+                }
+                onEdit={() =>
+                  router.push({
+                    pathname: '/community/agreement-edit',
+                    params: {
+                      id: agreement.id,
+                      title: agreement.title,
+                      content: agreement.content,
+                    },
                   })
                 }
                 onDelete={() => deleteAgreement.mutate(agreement.id)}
+                isOpen={openAgreementId === agreement.id}
+                onRequestOpen={setOpenAgreementId}
+                onRequestClose={() => setOpenAgreementId(null)}
               />
             ))}
           </View>
@@ -110,7 +148,8 @@ export default function CommunityScreen() {
 
         {lastUpdated ? (
           <View style={styles.footer}>
-            <AppText variant="secondary">Sidst opdateret: {lastUpdated}</AppText>
+            <AppText variant="caption1">Senest opdateret:</AppText>
+            <AppText variant="caption1">{lastUpdated}</AppText>
           </View>
         ) : null}
       </ScrollView>
@@ -140,7 +179,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   list: {
-    gap: space.sm,
+    gap: space.md,
   },
   addButton: {
     flexDirection: 'row',
@@ -157,14 +196,7 @@ const styles = StyleSheet.create({
     color: colors.emerald.foreground,
   },
   showMoreButton: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.xxs,
-    paddingVertical: space.xs,
-  },
-  showMoreText: {
-    color: colors.emerald.foreground,
   },
   footer: {
     alignItems: 'center',

@@ -1,7 +1,8 @@
 import { ReactElement, cloneElement } from 'react';
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { space } from '@/themes/space';
+import AppText from './AppText';
 
 type BadgeProps = {
   label: string;
@@ -23,7 +24,9 @@ export default function Badge({
   return (
     <View style={[styles.badge, { backgroundColor }, style]}>
       {icon ? cloneElement(icon, { color: iconColor, size: 14 }) : null}
-      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+      <AppText variant="caption1" style={[{ color: textColor }]}>
+        {label}
+      </AppText>
     </View>
   );
 }
@@ -38,12 +41,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-  },
-  label: {
-    fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '600',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
   },
 });

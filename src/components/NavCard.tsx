@@ -36,8 +36,8 @@ export default function NavCard({ item }: NavCardProps) {
           }
         />
         <View style={styles.navText}>
-          <AppText variant="heading2">{item.title}</AppText>
-          <AppText variant="secondary">{item.subtitle}</AppText>
+          <AppText variant="headline">{item.title}</AppText>
+          <AppText variant="caption1">{item.subtitle}</AppText>
         </View>
       </Pressable>
     </Card>

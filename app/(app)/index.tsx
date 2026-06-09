@@ -1,15 +1,9 @@
-import {
-  FlatList,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
 import AppText from '@/components/AppText';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Button } from '@/components/Button';
 import PostItem from '@/features/posts/components/PostItem';
 import type { NavCardItem } from '@/components/NavCard';
 import NavCard from '@/components/NavCard';
@@ -69,28 +63,15 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.areaName}>
-          <MaterialIcons name="home" size={24} color={colors.sky.foreground} />
-          <View>
-            <AppText variant="title">Lokalområdets navn</AppText>
-            <AppText variant="secondary">Lokalområdets addresse</AppText>
-          </View>
-        </View>
-
         <View style={styles.latestPosts}>
           <View style={styles.latestPostsHeader}>
-            <AppText variant="heading">Seneste opslag</AppText>
-            <Pressable
+            <AppText variant="title2">Seneste opslag</AppText>
+            <Button
+              variant="text"
+              title="Se alle"
+              icon="arrow-forward"
               onPress={() => router.push('/posts')}
-              style={{ flexDirection: 'row' }}
-            >
-              <AppText variant="secondary">Se alle</AppText>
-              <MaterialIcons
-                name="chevron-right"
-                size={16}
-                color={colors.textMuted}
-              />
-            </Pressable>
+            />
           </View>
 
           {isLoading ? (
@@ -143,12 +124,8 @@ export default function HomeScreen() {
           />
         </View>
         <View style={styles.footer}>
-          <AppText variant="body" style={{ color: colors.textMuted }}>
-            Senest opdateret:
-          </AppText>
-          <AppText variant="body" style={{ color: colors.textMuted }}>
-            5 maj, 2026 - 16:30
-          </AppText>
+          <AppText variant="caption1">Senest opdateret:</AppText>
+          <AppText variant="caption1">5 maj, 2026 - 16:30</AppText>
         </View>
       </ScrollView>
     </View>

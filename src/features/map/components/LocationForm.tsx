@@ -65,7 +65,8 @@ export default function LocationForm({
 
   const trimmedCoordinates = coordinates.trim();
   const coordinatesValid =
-    trimmedCoordinates.length === 0 || isValidCoordinateString(trimmedCoordinates);
+    trimmedCoordinates.length === 0 ||
+    isValidCoordinateString(trimmedCoordinates);
   const isValid = title.trim().length > 0 && coordinatesValid;
 
   async function handleUseLocation() {
@@ -154,19 +155,19 @@ export default function LocationForm({
             ) : (
               <MaterialIcons
                 name="my-location"
-                size={18}
+                size={20}
                 color={colors.emerald.foreground}
               />
             )}
           </Pressable>
         </View>
         {!coordinatesValid ? (
-          <AppText variant="secondary" style={styles.errorText}>
+          <AppText variant="caption1" style={styles.errorText}>
             Ugyldige koordinater. Brug formatet: 55.676098,12.568337
           </AppText>
         ) : null}
         {locationError ? (
-          <AppText variant="secondary" style={styles.errorText}>
+          <AppText variant="caption1" style={styles.errorText}>
             {locationError}
           </AppText>
         ) : null}
@@ -179,7 +180,7 @@ export default function LocationForm({
         />
 
         {submitError ? (
-          <AppText variant="secondary" style={styles.errorText}>
+          <AppText variant="caption1" style={styles.errorText}>
             {submitError}
           </AppText>
         ) : null}
@@ -218,9 +219,10 @@ const styles = StyleSheet.create({
   useLocationButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: space.xs,
-    paddingHorizontal: space.md,
-    paddingVertical: space.md,
+    width: 44,
+    height: 44,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.emerald.foreground,

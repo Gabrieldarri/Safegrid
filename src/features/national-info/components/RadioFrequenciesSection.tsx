@@ -20,7 +20,7 @@ export default function RadioFrequenciesSection({
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Radiofrekvenser</AppText>
+      <AppText variant="title2">Radiofrekvenser</AppText>
       <Card style={styles.card}>
         {frequencies.map((item, index) => (
           <Animated.View

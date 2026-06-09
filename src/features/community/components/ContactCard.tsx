@@ -9,13 +9,14 @@ import type { Contact, RoleColor } from '../types';
 
 const ROLE_COLORS: RoleColor[] = ['emerald', 'teal', 'sky', 'orange', 'purple'];
 
-const COLOR_MAP: Record<RoleColor, { foreground: string; background: string }> = {
-  emerald: colors.emerald,
-  teal: colors.teal,
-  sky: colors.sky,
-  orange: colors.orange,
-  purple: colors.purple,
-};
+const COLOR_MAP: Record<RoleColor, { foreground: string; background: string }> =
+  {
+    emerald: colors.emerald,
+    teal: colors.teal,
+    sky: colors.sky,
+    orange: colors.orange,
+    purple: colors.purple,
+  };
 
 function getRoleColor(role: string): RoleColor {
   let hash = 0;
@@ -27,24 +28,16 @@ function getRoleColor(role: string): RoleColor {
 
 type Props = {
   contact: Contact;
-  onDelete: () => void;
 };
 
-export default function ContactCard({ contact, onDelete }: Props) {
+export default function ContactCard({ contact }: Props) {
   const roleColor = COLOR_MAP[getRoleColor(contact.role ?? '')];
-
-  function handleDelete() {
-    Alert.alert('Slet kontakt', `Er du sikker på at du vil slette ${contact.name}?`, [
-      { text: 'Annuller', style: 'cancel' },
-      { text: 'Slet', style: 'destructive', onPress: onDelete },
-    ]);
-  }
 
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <AppText variant="title">{contact.name}</AppText>
+          <AppText variant="headline">{contact.name}</AppText>
           {contact.role ? (
             <Badge
               label={contact.role}
@@ -53,28 +46,25 @@ export default function ContactCard({ contact, onDelete }: Props) {
             />
           ) : null}
         </View>
-        <Pressable onPress={handleDelete} hitSlop={8}>
-          <MaterialIcons name="delete-outline" size={18} color={colors.textMuted} />
-        </Pressable>
       </View>
       <View style={styles.details}>
         {contact.address ? (
           <View style={styles.row}>
-            <MaterialIcons name="home" size={14} color={colors.textMuted} />
-            <AppText variant="secondary">{contact.address}</AppText>
+            <MaterialIcons name="home" size={18} color={colors.textMuted} />
+            <AppText variant="callout">{contact.address}</AppText>
           </View>
         ) : null}
         {contact.phone ? (
           <Pressable
             onPress={() =>
               void Linking.openURL(`tel:${contact.phone}`).catch(() =>
-                Alert.alert('Fejl', 'Kunne ikke starte opkaldet.')
+                Alert.alert('Fejl', 'Kunne ikke starte opkaldet.'),
               )
             }
             style={styles.row}
           >
-            <MaterialIcons name="phone" size={14} color={colors.textMuted} />
-            <AppText variant="secondary">{contact.phone}</AppText>
+            <MaterialIcons name="phone" size={18} color={colors.textMuted} />
+            <AppText variant="callout">{contact.phone}</AppText>
           </Pressable>
         ) : null}
       </View>
@@ -94,15 +84,16 @@ const styles = StyleSheet.create({
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: space.md,
     flex: 1,
   },
   details: {
-    gap: space.xs,
+    marginTop: space.sm,
+    gap: space.md,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: space.sm,
   },
 });

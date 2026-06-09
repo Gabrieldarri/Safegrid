@@ -31,8 +31,8 @@ export default function GuideViewScreen() {
           />
         </View>
         <View style={styles.headerText}>
-          <AppText variant="title">{guide.title}</AppText>
-          <AppText variant="secondary">{guide.description}</AppText>
+          <AppText variant="title2">{guide.title}</AppText>
+          <AppText variant="caption1">{guide.description}</AppText>
         </View>
       </View>
 

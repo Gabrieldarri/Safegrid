@@ -13,7 +13,7 @@ export default function EmergencyNumbersSection({
 }: EmergencyNumbersSectionProps) {
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Nødnumre</AppText>
+      <AppText variant="title2">Nødnumre</AppText>
       <View style={styles.list}>
         {numbers.map((item) => (
           <EmergencyNumberRow key={item.number} item={item} />

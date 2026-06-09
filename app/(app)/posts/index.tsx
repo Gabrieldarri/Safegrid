@@ -51,10 +51,10 @@ export default function PostsScreen() {
         }
       >
         <View style={styles.sectionHeader}>
-          <AppText variant="heading">Filter</AppText>
+          <AppText variant="subhead">Filter</AppText>
           {selectedTag ? (
             <Pressable onPress={() => handleTagPress(selectedTag)}>
-              <AppText variant="secondary">Nulstil</AppText>
+              <AppText variant="caption1">Nulstil</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -77,7 +77,7 @@ export default function PostsScreen() {
                   textColor={
                     isActive ? colors.sky.foreground : colors.textMuted
                   }
-                  style={isActive ? styles.tagActive : styles.tag}
+                  style={[styles.tag, isActive ? styles.tagActive : undefined]}
                 />
               </Pressable>
             );
@@ -85,8 +85,8 @@ export default function PostsScreen() {
         />
 
         <View style={styles.postsHeader}>
-          <AppText variant="heading">Opslag</AppText>
-          <AppText variant="secondary">{posts.length} i alt</AppText>
+          <AppText variant="title2">Opslag</AppText>
+          <AppText variant="caption1">{posts.length} i alt</AppText>
         </View>
 
         {isLoading ? (
@@ -172,11 +172,13 @@ const styles = StyleSheet.create({
   },
   tagList: {
     gap: space.sm,
-    paddingVertical: space.xs,
+    marginBottom: space.lg,
   },
   tag: {
     borderWidth: 1,
     borderColor: colors.border,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
   },
   tagActive: {
     borderWidth: 1,

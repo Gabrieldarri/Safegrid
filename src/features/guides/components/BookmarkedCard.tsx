@@ -26,7 +26,7 @@ export default function BookmarkedCard({ guide, onPress }: Props) {
             color={config.color}
           />
         </View>
-        <AppText variant="secondary" style={styles.title} numberOfLines={2}>
+        <AppText variant="caption1" style={styles.title} numberOfLines={2}>
           {guide.title}
         </AppText>
       </Pressable>
@@ -38,7 +38,8 @@ const styles = StyleSheet.create({
   container: {
     width: 80,
     borderColor: colors.border,
-    padding: space.md,
+    paddingVertical: space.md,
+    paddingHorizontal: space.xs,
     alignItems: 'center',
     gap: space.sm,
   },
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
+    marginTop: space.sm,
     textAlign: 'center',
-    color: colors.text,
   },
 });

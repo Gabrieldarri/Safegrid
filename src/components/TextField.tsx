@@ -1,6 +1,5 @@
 import {
   StyleSheet,
-  Text,
   TextInput,
   View,
   type KeyboardTypeOptions,
@@ -10,6 +9,7 @@ import { colors } from '@/themes/colors';
 import { radius } from '@/themes/radius';
 import { space } from '@/themes/space';
 import { text } from '@/themes/text';
+import AppText from './AppText';
 
 type TextFieldProps = {
   label: string;
@@ -36,9 +36,15 @@ export function TextField({
 }: TextFieldProps) {
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <AppText variant="subhead" style={styles.label}>
+        {label}
+      </AppText>
       <TextInput
-        style={[styles.input, multiline && styles.inputMultiline, error && styles.inputError]}
+        style={[
+          styles.input,
+          multiline && styles.inputMultiline,
+          error && styles.inputError,
+        ]}
         value={value}
         onChangeText={onChangeText}
         secureTextEntry={secureTextEntry}
@@ -50,7 +56,11 @@ export function TextField({
         textAlignVertical={multiline ? 'top' : 'center'}
         placeholderTextColor={colors.textMuted}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <AppText variant="caption1" style={styles.error}>
+          {error}
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -61,10 +71,6 @@ const styles = StyleSheet.create({
     marginBottom: space.lg,
   },
   label: {
-    fontFamily: text.family.medium,
-    fontSize: text.size.sm,
-    lineHeight: text.lineHeight.sm,
-    color: colors.text,
     marginBottom: space.sm,
   },
   input: {

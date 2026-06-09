@@ -7,7 +7,6 @@ import { space } from '@/themes/space';
 import {
   locationColors,
   locationIcons,
-  type LocationColor,
   type LocationIconName,
 } from '../constants';
 
@@ -29,7 +28,7 @@ export default function LocationIconPicker({
 
   return (
     <View style={styles.container}>
-      <AppText variant="heading" style={styles.label}>
+      <AppText variant="subhead" style={styles.label}>
         Farve
       </AppText>
       <View style={styles.colorRow}>
@@ -41,19 +40,26 @@ export default function LocationIconPicker({
               onPress={() => onColorChange(color.key)}
               style={[
                 styles.colorSwatch,
-                { backgroundColor: color.background, borderColor: color.foreground },
+                {
+                  backgroundColor: color.background,
+                  borderColor: color.foreground,
+                },
                 isActive && styles.colorSwatchActive,
               ]}
             >
               {isActive && (
-                <MaterialIcons name="check" size={14} color={color.foreground} />
+                <MaterialIcons
+                  name="check"
+                  size={20}
+                  color={color.foreground}
+                />
               )}
             </Pressable>
           );
         })}
       </View>
 
-      <AppText variant="heading" style={styles.label}>
+      <AppText variant="subhead" style={styles.label}>
         Ikon
       </AppText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -70,7 +76,9 @@ export default function LocationIconPicker({
                     backgroundColor: isActive
                       ? activeColor.background
                       : colors.foreground,
-                    borderColor: isActive ? activeColor.foreground : colors.border,
+                    borderColor: isActive
+                      ? activeColor.foreground
+                      : colors.border,
                   },
                 ]}
               >
@@ -80,7 +88,7 @@ export default function LocationIconPicker({
                   color={isActive ? activeColor.foreground : colors.textMuted}
                 />
                 <AppText
-                  variant="secondary"
+                  variant="caption1"
                   style={[
                     styles.iconLabel,
                     isActive && { color: activeColor.foreground },
@@ -110,8 +118,8 @@ const styles = StyleSheet.create({
     marginBottom: space.md,
   },
   colorSwatch: {
-    width: 32,
-    height: 32,
+    width: 44,
+    height: 44,
     borderRadius: radius.full,
     borderWidth: 2,
     alignItems: 'center',

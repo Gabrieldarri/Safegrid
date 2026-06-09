@@ -30,5 +30,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: space.lg,
+    overflow: 'hidden',
   },
 });
