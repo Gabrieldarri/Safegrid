@@ -1,9 +1,12 @@
 import { View, Image, StyleSheet } from 'react-native';
 
 import AppText from '@/components/AppText';
+import { useCommunity } from '@/features/community/hooks/useCommunity';
 import { space } from '@/themes/space';
 
 export default function HomeLogo() {
+  const { community } = useCommunity();
+
   return (
     <View style={styles.container}>
       <Image
@@ -12,7 +15,9 @@ export default function HomeLogo() {
       />
       <View style={styles.textContainer}>
         <AppText variant="headline">SafeGrid</AppText>
-        <AppText variant="callout">Lokalområdets Navn</AppText>
+        <AppText variant="callout">
+          {community?.name ?? 'Lokalområdets Navn'}
+        </AppText>
       </View>
     </View>
   );

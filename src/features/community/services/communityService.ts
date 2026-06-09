@@ -1,5 +1,5 @@
 import { supabase } from '@/clients/supabase';
-import type { Contact, NewContact, Agreement, NewAgreement } from '../types';
+import type { Contact, NewContact, Agreement, NewAgreement, Community } from '../types';
 
 export type UpdateContact = NewContact & { id: string };
 export type UpdateAgreement = NewAgreement & { id: string };
@@ -15,6 +15,34 @@ async function getCommunityId(userId: string): Promise<string | null> {
 
   if (error) throw new Error(`Kunne ikke hente community: ${error.message}`);
   return data?.community_id ?? null;
+}
+
+export async function getCommunity(): Promise<Community | null> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) return null;
+
+  const { data, error } = await supabase
+    .from('community_memberships')
+    .select('communities(id, name)')
+    .eq('user_id', session.user.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(`Kunne ikke hente community: ${error.message}`);
+
+  const community = data?.communities;
+  if (!community) return null;
+
+  const row = Array.isArray(community) ? community[0] : community;
+  if (!row) return null;
+
+  return {
+    id: String(row.id),
+    name: row.name,
+  };
 }
 
 export async function getContacts(): Promise<Contact[]> {
