@@ -1,41 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { deleteLocation, getLocations } from '@/features/map/services/locationsService';
-import { type Location } from '@/features/map/types/locationType';
-
-const QUERY_KEY = ['locations'] as const;
+import { useMutation } from '@tanstack/react-query';
+import { useSelector } from '@legendapp/state/react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { mapMutationKeys } from '@/features/map/mutations';
+import { getLocations$ } from '@/features/map/state/mapObservables';
 
 export function useLocations() {
-  const queryClient = useQueryClient();
+  const { session } = useAuth();
+  const userId = session?.user?.id;
 
-  const query = useQuery({
-    queryKey: QUERY_KEY,
-    queryFn: getLocations,
-  });
+  const locations = useSelector(() =>
+    userId ? getLocations$(userId).data.get() : [],
+  );
+  const isLoadedLocal = useSelector(() =>
+    userId ? getLocations$(userId).state.isLoadedLocal.get() : false,
+  );
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteLocation,
-    onMutate: async (locationId) => {
-      await queryClient.cancelQueries({ queryKey: QUERY_KEY });
-      const previous = queryClient.getQueryData<Location[]>(QUERY_KEY);
-      queryClient.setQueryData<Location[]>(QUERY_KEY, (current) =>
-        current?.filter((l) => l.id !== locationId) ?? [],
-      );
-      return { previous };
-    },
-    onError: (err, _id, context) => {
-      console.error('[locations] Kunne ikke slette placering:', err);
-      if (context?.previous) {
-        queryClient.setQueryData(QUERY_KEY, context.previous);
-      }
-    },
+  const deleteMutation = useMutation<void, Error, string>({
+    mutationKey: mapMutationKeys.deleteLocation,
   });
 
   return {
-    locations: query.data ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
+    locations: locations ?? [],
+    isLoading: !!userId && !isLoadedLocal,
+    isError: false,
+    error: null as Error | null,
     handleDeleteLocation: (id: string) => deleteMutation.mutate(id),
     deletingLocationId: deleteMutation.variables ?? null,
     isDeletingLocation: deleteMutation.isPending,
