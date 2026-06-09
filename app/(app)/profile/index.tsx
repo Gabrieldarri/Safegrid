@@ -35,10 +35,10 @@ export default function ProfileScreen() {
         <View style={styles.avatar}>
           <MaterialIcons name="person" size={74} color={colors.text} />
         </View>
-        <AppText variant="title" style={styles.name}>
+        <AppText variant="title2" style={styles.name}>
           {displayName}
         </AppText>
-        {email ? <AppText variant="secondary">{email}</AppText> : null}
+        {email ? <AppText variant="body">{email}</AppText> : null}
 
         <View style={styles.anonymousRow}>
           <AppText variant="body" style={styles.anonymousLabel}>
