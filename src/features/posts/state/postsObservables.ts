@@ -1,6 +1,7 @@
 import { persistObservable } from '@legendapp/state/persist';
 import { persistPluginQuery } from '@legendapp/state/persist-plugins/query';
 import { queryClient } from '@/clients/queryClient';
+import { evictPersistedObservable } from '@/lib/clearPersistedObservable';
 import { getPosts } from '../services/postsService';
 import type { Post } from '../types/postType';
 
@@ -44,4 +45,8 @@ export function getPosts$(userId: string): PostsObservable {
     postsCache.set(userId, observer);
   }
   return observer;
+}
+
+export async function clearPostsObservables(userId: string) {
+  await evictPersistedObservable(postsCache, userId, `posts-${userId}`);
 }

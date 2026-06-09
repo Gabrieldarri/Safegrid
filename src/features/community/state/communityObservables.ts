@@ -1,6 +1,7 @@
 import { persistObservable } from '@legendapp/state/persist';
 import { persistPluginQuery } from '@legendapp/state/persist-plugins/query';
 import { queryClient } from '@/clients/queryClient';
+import { evictPersistedObservable } from '@/lib/clearPersistedObservable';
 import {
   getAgreements,
   getCommunity,
@@ -101,4 +102,12 @@ export function getCommunity$(userId: string): CommunityObservable {
     communityCache.set(userId, observer);
   }
   return observer;
+}
+
+export async function clearCommunityObservables(userId: string) {
+  await Promise.all([
+    evictPersistedObservable(contactsCache, userId, `contacts-${userId}`),
+    evictPersistedObservable(agreementsCache, userId, `agreements-${userId}`),
+    evictPersistedObservable(communityCache, userId, `community-${userId}`),
+  ]);
 }

@@ -1,6 +1,7 @@
 import { persistObservable } from '@legendapp/state/persist';
 import { persistPluginQuery } from '@legendapp/state/persist-plugins/query';
 import { queryClient } from '@/clients/queryClient';
+import { evictPersistedObservable } from '@/lib/clearPersistedObservable';
 import { getProfileByUserId, type ProfileRow } from '../services/profile';
 
 /**
@@ -48,4 +49,8 @@ export function getProfile$(userId: string): ProfileObservable {
     profileCache.set(userId, obs);
   }
   return obs;
+}
+
+export async function clearProfileObservables(userId: string) {
+  await evictPersistedObservable(profileCache, userId, `profile-${userId}`);
 }

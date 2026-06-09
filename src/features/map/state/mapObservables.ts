@@ -1,6 +1,7 @@
 import { persistObservable } from '@legendapp/state/persist';
 import { persistPluginQuery } from '@legendapp/state/persist-plugins/query';
 import { queryClient } from '@/clients/queryClient';
+import { evictPersistedObservable } from '@/lib/clearPersistedObservable';
 import { getLocations } from '../services/locationsService';
 import type { Location } from '../types/locationType';
 
@@ -44,4 +45,8 @@ export function getLocations$(userId: string): LocationsObservable {
     locationsCache.set(userId, observer);
   }
   return observer;
+}
+
+export async function clearMapObservables(userId: string) {
+  await evictPersistedObservable(locationsCache, userId, `locations-${userId}`);
 }

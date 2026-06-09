@@ -12,6 +12,10 @@ import {
   normalizeEmail,
 } from '@/features/auth/lib/offlineVerifier';
 import { auth$, authSession$ } from '@/features/auth/state/auth$';
+import {
+  clearAppQueryCaches,
+  clearOfflineDataForUser,
+} from '@/lib/clearOfflineData';
 
 const OFFLINE_NO_PROFILE_ERROR =
   'Du kan ikke logge ind offline på denne enhed. Log ind online mindst én gang.';
@@ -81,6 +85,11 @@ async function clearSupabasePersistedSession() {
 }
 
 async function clearLocalAuthState() {
+  const userId = authSession$.session.peek()?.user?.id;
+  if (userId) {
+    await clearOfflineDataForUser(userId);
+  }
+  await clearAppQueryCaches();
   await clearOfflineProfile();
   setRuntimeSession(null);
 }
