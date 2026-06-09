@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { deleteAgreement } from '../services/communityService';
+import { useMutation } from '@tanstack/react-query';
+import { communityMutationKeys } from '../mutations';
 
 type UseDeleteAgreementOptions = {
   onSuccess?: () => void;
@@ -7,14 +7,16 @@ type UseDeleteAgreementOptions = {
 };
 
 export function useDeleteAgreement(options?: UseDeleteAgreementOptions) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: deleteAgreement,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['agreements'] });
-      options?.onSuccess?.();
-    },
-    onError: options?.onError,
+  const mutation = useMutation<void, Error, string>({
+    mutationKey: communityMutationKeys.deleteAgreement,
   });
+
+  return {
+    ...mutation,
+    mutate: (id: string) =>
+      mutation.mutate(id, {
+        onSuccess: options?.onSuccess,
+        onError: options?.onError,
+      }),
+  };
 }

@@ -1,5 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createContact } from '../services/communityService';
+import { useMutation } from '@tanstack/react-query';
+import { communityMutationKeys } from '../mutations';
+import type { Contact, NewContact } from '../types';
 
 type UseCreateContactOptions = {
   onSuccess?: () => void;
@@ -7,14 +8,15 @@ type UseCreateContactOptions = {
 };
 
 export function useCreateContact(options?: UseCreateContactOptions) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: createContact,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['contacts'] });
-      options?.onSuccess?.();
-    },
-    onError: options?.onError,
+  const mutation = useMutation<Contact, Error, NewContact>({
+    mutationKey: communityMutationKeys.createContact,
   });
+
+  return {
+    ...mutation,
+    mutate: (data: NewContact) => {
+      mutation.mutate(data, { onError: options?.onError });
+      queueMicrotask(() => options?.onSuccess?.());
+    },
+  };
 }
