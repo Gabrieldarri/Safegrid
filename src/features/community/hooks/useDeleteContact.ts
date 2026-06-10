@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { deleteContact } from '../services/communityService';
+import { useMutation } from '@tanstack/react-query';
+import { communityMutationKeys } from '../mutations';
 
 type UseDeleteContactOptions = {
   onSuccess?: () => void;
@@ -7,14 +7,16 @@ type UseDeleteContactOptions = {
 };
 
 export function useDeleteContact(options?: UseDeleteContactOptions) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: deleteContact,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['contacts'] });
-      options?.onSuccess?.();
-    },
-    onError: options?.onError,
+  const mutation = useMutation<void, Error, string>({
+    mutationKey: communityMutationKeys.deleteContact,
   });
+
+  return {
+    ...mutation,
+    mutate: (id: string) =>
+      mutation.mutate(id, {
+        onSuccess: options?.onSuccess,
+        onError: options?.onError,
+      }),
+  };
 }

@@ -1,5 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateAgreement } from '../services/communityService';
+import { useMutation } from '@tanstack/react-query';
+import { communityMutationKeys } from '../mutations';
+import type { UpdateAgreement } from '../services/communityService';
+import type { Agreement } from '../types';
 
 type UseUpdateAgreementOptions = {
   onSuccess?: () => void;
@@ -7,14 +9,15 @@ type UseUpdateAgreementOptions = {
 };
 
 export function useUpdateAgreement(options?: UseUpdateAgreementOptions) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: updateAgreement,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['agreements'] });
-      options?.onSuccess?.();
-    },
-    onError: options?.onError,
+  const mutation = useMutation<Agreement, Error, UpdateAgreement>({
+    mutationKey: communityMutationKeys.updateAgreement,
   });
+
+  return {
+    ...mutation,
+    mutate: (data: UpdateAgreement) => {
+      mutation.mutate(data, { onError: options?.onError });
+      queueMicrotask(() => options?.onSuccess?.());
+    },
+  };
 }

@@ -1,29 +1,19 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSelector } from '@legendapp/state/react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { getContacts } from '../services/communityService';
+import { getContacts$ } from '../state/communityObservables';
 
 export function useContacts() {
   const { session } = useAuth();
   const userId = session?.user?.id;
 
-  const query = useQuery({
-    queryKey: ['contacts', userId],
-    queryFn: getContacts,
-    enabled: !!userId,
-  });
-
-  const lastUpdated = query.dataUpdatedAt
-    ? new Date(query.dataUpdatedAt).toLocaleString('da-DK', {
-        day: 'numeric',
-        month: 'long',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : null;
-
+  const contacts = useSelector(() =>
+    userId ? getContacts$(userId).data.get() : [],
+  );
+  const isLoadedLocal = useSelector(() =>
+    userId ? getContacts$(userId).state.isLoadedLocal.get() : false,
+  );
   return {
-    contacts: query.data ?? [],
-    isLoading: query.isLoading,
-    lastUpdated,
+    contacts: contacts ?? [],
+    isLoading: !!userId && !isLoadedLocal,
   };
 }

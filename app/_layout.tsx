@@ -1,5 +1,11 @@
 import '@/features/auth/state/initPersist';
-import { QueryClientProvider } from '@tanstack/react-query';
+import '@/clients/connectivityConfig';
+import '@/features/community/mutations';
+import '@/features/map/mutations';
+import '@/features/posts/mutations';
+import '@/features/profile/mutations';
+import { onlineManager } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,6 +13,7 @@ import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { queryClient } from '@/clients/queryClient';
+import { persistOptions } from '@/clients/queryPersister';
 import { colors } from '@/themes/colors';
 import { interFonts } from '@/themes/fonts';
 import { AuthGate } from '@/features/auth/AuthGate';
@@ -58,11 +65,19 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={persistOptions}
+        onSuccess={() => {
+          if (onlineManager.isOnline()) {
+            void queryClient.resumePausedMutations();
+          }
+        }}
+      >
         <AuthProvider>
           <SplashGate fontsReady={fontsReady} />
         </AuthProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
 }

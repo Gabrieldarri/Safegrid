@@ -1,19 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSelector } from '@legendapp/state/react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { getCommunity } from '../services/communityService';
+import { getCommunity$ } from '../state/communityObservables';
 
 export function useCommunity() {
   const { session } = useAuth();
   const userId = session?.user?.id;
 
-  const query = useQuery({
-    queryKey: ['community', userId],
-    queryFn: getCommunity,
-    enabled: !!userId,
-  });
+  const community = useSelector(() =>
+    userId ? getCommunity$(userId).data.get() : null,
+  );
+  const isLoadedLocal = useSelector(() =>
+    userId ? getCommunity$(userId).state.isLoadedLocal.get() : false,
+  );
 
   return {
-    community: query.data ?? null,
-    isLoading: query.isLoading,
+    community: community ?? null,
+    isLoading: !!userId && !isLoadedLocal,
   };
 }

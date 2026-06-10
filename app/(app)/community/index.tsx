@@ -1,6 +1,7 @@
 import {
   ActivityIndicator,
   Alert,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -19,11 +20,16 @@ import { useDeleteAgreement } from '@/features/community/hooks/useDeleteAgreemen
 import SwipeableContactCard from '@/features/community/components/SwipeableContactCard';
 import SwipeableAgreementItem from '@/features/community/components/SwipeableAgreementItem';
 import { Button } from '@/components/Button';
+import LastUpdatedFooter from '@/components/LastUpdatedFooter';
+import {
+  COMMUNITY_QUERY_ROOTS,
+  useRefreshAppData,
+} from '@/hooks/useRefreshAppData';
 
 const MAX_VISIBLE_CONTACTS = 5;
 
 export default function CommunityScreen() {
-  const { contacts, lastUpdated, isLoading: contactsLoading } = useContacts();
+  const { contacts, isLoading: contactsLoading } = useContacts();
   const { agreements, isLoading: agreementsLoading } = useAgreements();
   const deleteContact = useDeleteContact({
     onError: (e) => Alert.alert('Fejl', e.message),
@@ -34,6 +40,7 @@ export default function CommunityScreen() {
   const [showAllContacts, setShowAllContacts] = useState(false);
   const [openContactId, setOpenContactId] = useState<string | null>(null);
   const [openAgreementId, setOpenAgreementId] = useState<string | null>(null);
+  const { isRefreshing, refresh } = useRefreshAppData(COMMUNITY_QUERY_ROOTS);
 
   const visibleContacts = showAllContacts
     ? contacts
@@ -54,6 +61,13 @@ export default function CommunityScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={colors.textMuted}
+          />
+        }
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -146,12 +160,7 @@ export default function CommunityScreen() {
           </View>
         </View>
 
-        {lastUpdated ? (
-          <View style={styles.footer}>
-            <AppText variant="caption1">Senest opdateret:</AppText>
-            <AppText variant="caption1">{lastUpdated}</AppText>
-          </View>
-        ) : null}
+        <LastUpdatedFooter style={styles.footer} />
       </ScrollView>
     </View>
   );

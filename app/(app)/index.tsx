@@ -1,4 +1,10 @@
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/themes/colors';
 import { space } from '@/themes/space';
@@ -10,6 +16,8 @@ import NavCard from '@/components/NavCard';
 import { usePosts } from '@/features/posts/hooks/usePosts';
 import PostsLoadingStateCard from '@/features/posts/components/PostsLoadingStateCard';
 import PostsEmptyStateCard from '@/features/posts/components/PostsEmptyStateCard';
+import LastUpdatedFooter from '@/components/LastUpdatedFooter';
+import { useRefreshAppData } from '@/hooks/useRefreshAppData';
 
 const navigationItems: NavCardItem[] = [
   {
@@ -56,12 +64,20 @@ const navigationItems: NavCardItem[] = [
 
 export default function HomeScreen() {
   const { posts: latestPosts, isLoading } = usePosts({ amount: 4 });
+  const { isRefreshing, refresh } = useRefreshAppData();
 
   return (
     <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={colors.textMuted}
+          />
+        }
       >
         <View style={styles.latestPosts}>
           <View style={styles.latestPostsHeader}>
@@ -123,10 +139,7 @@ export default function HomeScreen() {
             contentContainerStyle={styles.navigationList}
           />
         </View>
-        <View style={styles.footer}>
-          <AppText variant="caption1">Senest opdateret:</AppText>
-          <AppText variant="caption1">5 maj, 2026 - 16:30</AppText>
-        </View>
+        <LastUpdatedFooter style={styles.footer} />
       </ScrollView>
     </View>
   );

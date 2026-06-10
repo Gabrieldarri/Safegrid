@@ -6,6 +6,16 @@ export type ProfileRow = {
   is_anonymous: boolean | null;
 };
 
+/** Display name shown when no profile name is set: full name, then email prefix. */
+export function fallbackDisplayName(email: string, fullName?: string): string {
+  if (fullName && fullName.trim().length > 0) {
+    return fullName;
+  }
+
+  const prefix = email.split('@')[0];
+  return prefix || 'Bruger';
+}
+
 type ProfileResult<T> = {
   data: T;
   error: Error | null;
